@@ -124,7 +124,6 @@ function generateRandomString($length = 10) {
 															$categorias = array();
 															$args = array(
 																's' => $acervo_filters['s'],
-																'posts_per_page' => -1,
 																'tax_query' => array(
 																	'relation' => 'AND',										
 																)
@@ -229,19 +228,7 @@ function generateRandomString($length = 10) {
 																	$args['meta_value'] = $acervo_filters['despb'];
 																}
 															}
-															$the_query = new WP_Query( $args ); 
-
-															if($the_query->have_posts()):
-
-																while($the_query->have_posts()): $the_query->the_post();
-																	//echo strip_tags (get_the_term_list(get_the_ID(), 'categoria_acervo', '', ' / ', ''));
-																	$term_list = acervo_term_list(wp_get_post_terms( get_the_ID(), 'categoria_acervo', array( 'fields' => 'slugs' ) ));
-																	foreach($term_list as $categoria){
-																		$categorias[] = $categoria;
-																	}
-																	
-																endwhile;
-															endif;
+															$categorias = acervo_search_facet_values($args, 'categoria_acervo');
 															
 															$categorias = array_unique($categorias);								
 															foreach($categorias as $categoria){
@@ -262,7 +249,6 @@ function generateRandomString($length = 10) {
 											}
 											$args = array(
 												's' => $acervo_filters['s'],
-												'posts_per_page' => -1,
 												'tax_query' => array(
 													'relation' => 'AND',										
 												)
@@ -368,16 +354,8 @@ function generateRandomString($length = 10) {
 												}
 
 											}
-											$the_query = new WP_Query( $args );
-											if($the_query->have_posts()):
-
-												while($the_query->have_posts()): $the_query->the_post();
-													$term_list = acervo_term_list(wp_get_post_terms( get_the_ID(), 'modalidade', array( 'fields' => 'slugs' ) ));
-													foreach($term_list as $modalidade){
-														$modalidades[] = $modalidade;
-													}
-													
-												endwhile;
+											$modalidades = acervo_search_facet_values($args, 'modalidade');
+											if ($modalidades):
 
 												$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 												$modalidades = array_unique($modalidades);
@@ -423,7 +401,6 @@ function generateRandomString($length = 10) {
 											}
 											$args = array(
 												's' => $acervo_filters['s'],
-												'posts_per_page' => -1,
 												'tax_query' => array(
 													'relation' => 'AND',										
 												)
@@ -528,16 +505,8 @@ function generateRandomString($length = 10) {
 													$args['meta_value'] = $acervo_filters['despb'];
 												}
 											}
-											//$the_query = new WP_Query( $args );
-											if($the_query->have_posts()):
-
-												while($the_query->have_posts()): $the_query->the_post();
-													$term_list = acervo_term_list(wp_get_post_terms( get_the_ID(), 'componente', array( 'fields' => 'slugs' ) ));
-													foreach($term_list as $componente){
-														$componentes[] = $componente;
-													}
-													
-												endwhile;
+											$componentes = acervo_search_facet_values($args, 'componente');
+											if ($componentes):
 
 												$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 												$componentes = array_unique($componentes);
@@ -583,7 +552,6 @@ function generateRandomString($length = 10) {
 											}
 											$args = array(
 												's' => $acervo_filters['s'],
-												'posts_per_page' => -1,
 												'tax_query' => array(
 													'relation' => 'AND',										
 												)
@@ -688,15 +656,8 @@ function generateRandomString($length = 10) {
 													$args['meta_value'] = $acervo_filters['despb'];
 												}
 											}
-											//$the_query = new WP_Query( $args );
-											if($the_query->have_posts()):
-										
-												while($the_query->have_posts()): $the_query->the_post();
-													$ano = get_field('ano_da_publicacao_acervo_digital', get_the_ID());
-													if($ano && $ano != ''){
-														$anos[] = $ano;		
-													}																				
-												endwhile;
+											$anos = acervo_search_facet_values($args);
+											if ($anos):
 
 												$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 												$anos = array_unique($anos);
@@ -744,7 +705,6 @@ function generateRandomString($length = 10) {
 											
 											$args = array(
 												's' => $acervo_filters['s'],
-												'posts_per_page' => -1,
 												'tax_query' => array(
 													'relation' => 'AND',										
 												)
@@ -843,16 +803,8 @@ function generateRandomString($length = 10) {
 													);
 												}
 											}
-											//$the_query = new WP_Query( $args );
-											if($the_query->have_posts()):
-
-												while($the_query->have_posts()): $the_query->the_post();
-													$term_list = acervo_term_list(wp_get_post_terms( get_the_ID(), 'formacao', array( 'fields' => 'slugs' ) ));
-													foreach($term_list as $forma){
-														$formas[] = $forma;
-													}
-													
-												endwhile;
+											$formas = acervo_search_facet_values($args, 'formacao');
+											if ($formas):
 
 												$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 												$formas = array_unique($formas);
@@ -901,7 +853,6 @@ function generateRandomString($length = 10) {
 											
 											$args = array(
 												's' => $acervo_filters['s'],
-												'posts_per_page' => -1,
 												'tax_query' => array(
 													'relation' => 'AND',										
 												)
@@ -1000,16 +951,8 @@ function generateRandomString($length = 10) {
 													);
 												}
 											}
-											//$the_query = new WP_Query( $args );
-											if($the_query->have_posts()):
-
-												while($the_query->have_posts()): $the_query->the_post();
-													$term_list = acervo_term_list(wp_get_post_terms( get_the_ID(), 'publico', array( 'fields' => 'slugs' ) ));
-													foreach($term_list as $publi){
-														$publico[] = $publi;
-													}
-													
-												endwhile;
+											$publico = acervo_search_facet_values($args, 'publico');
+											if ($publico):
 
 												$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 												$publico = array_unique($publico);
@@ -1163,16 +1106,8 @@ function generateRandomString($length = 10) {
 												}
 
 											}
-											//$the_query = new WP_Query( $args );
-											if($the_query->have_posts()):
-
-												while($the_query->have_posts()): $the_query->the_post();
-													$term_list = wp_get_post_terms( get_the_ID(), 'autor', array( 'fields' => 'slugs' ) );
-													foreach($term_list as $autor){
-														$autores[] = $autor;
-													}
-													
-												endwhile;
+											$autores = acervo_search_facet_values($args, 'autor');
+											if ($autores):
 
 												$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 												$autores = array_unique($autores);
@@ -1222,7 +1157,6 @@ function generateRandomString($length = 10) {
 											
 											$args = array(
 												's' => $acervo_filters['s'],
-												'posts_per_page' => -1,
 												'tax_query' => array(
 													'relation' => 'AND',										
 												)
@@ -1327,16 +1261,8 @@ function generateRandomString($length = 10) {
 												}
 
 											}
-											//$the_query = new WP_Query( $args );
-											if($the_query->have_posts()):
-
-												while($the_query->have_posts()): $the_query->the_post();
-													$term_list = wp_get_post_terms( get_the_ID(), 'idioma', array( 'fields' => 'slugs' ) );
-													foreach($term_list as $idioma){
-														$idiomas[] = $idioma;
-													}
-													
-												endwhile;
+											$idiomas = acervo_search_facet_values($args, 'idioma');
+											if ($idiomas):
 
 												$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 												$idiomas = array_unique($idiomas);
@@ -1383,7 +1309,6 @@ function generateRandomString($length = 10) {
 											}
 											$args = array(
 												's' => $acervo_filters['s'],
-												'posts_per_page' => -1,
 												'tax_query' => array(
 													'relation' => 'AND',										
 												)
@@ -1489,16 +1414,8 @@ function generateRandomString($length = 10) {
 												}
 
 											}
-											//$the_query = new WP_Query( $args );
-											if($the_query->have_posts()):
-
-												while($the_query->have_posts()): $the_query->the_post();
-													$term_list = wp_get_post_terms( get_the_ID(), 'setor', array( 'fields' => 'slugs' ) );
-													foreach($term_list as $setor){
-														$setores[] = $setor;
-													}
-													
-												endwhile;
+											$setores = acervo_search_facet_values($args, 'setor');
+											if ($setores):
 
 												$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 												$setores = array_unique($setores);		
@@ -2087,7 +2004,6 @@ function generateRandomString($length = 10) {
 												$categorias = array();
 												$args = array(
 													's' => $acervo_filters['s'],
-													'posts_per_page' => -1,
 													'tax_query' => array(
 														'relation' => 'AND',										
 													)
@@ -2192,19 +2108,7 @@ function generateRandomString($length = 10) {
 														$args['meta_value'] = $acervo_filters['despb'];
 													}
 												}
-												//$the_query = new WP_Query( $args ); 
-
-												if($the_query->have_posts()):
-
-													while($the_query->have_posts()): $the_query->the_post();
-														//echo strip_tags (get_the_term_list(get_the_ID(), 'categoria_acervo', '', ' / ', ''));
-														$term_list = acervo_term_list(wp_get_post_terms( get_the_ID(), 'categoria_acervo', array( 'fields' => 'slugs' ) ));
-														foreach($term_list as $categoria){
-															$categorias[] = $categoria;
-														}
-														
-													endwhile;
-												endif;
+												$categorias = acervo_search_facet_values($args, 'categoria_acervo');
 												
 												$categorias = array_unique($categorias);								
 												foreach($categorias as $categoria){
@@ -2225,7 +2129,6 @@ function generateRandomString($length = 10) {
 								}
 								$args = array(
 									's' => $acervo_filters['s'],
-									'posts_per_page' => -1,
 									'tax_query' => array(
 										'relation' => 'AND',										
 									)
@@ -2330,16 +2233,8 @@ function generateRandomString($length = 10) {
 										$args['meta_value'] = $acervo_filters['despb'];
 									}
 								}
-								//$the_query = new WP_Query( $args );
-								if($the_query->have_posts()):
-
-									while($the_query->have_posts()): $the_query->the_post();
-										$term_list = wp_get_post_terms( get_the_ID(), 'modalidade', array( 'fields' => 'slugs' ) );
-										foreach($term_list as $modalidade){
-											$modalidades[] = $modalidade;
-										}
-										
-									endwhile;
+								$modalidades = acervo_search_facet_values($args, 'modalidade');
+								if ($modalidades):
 
 									$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 									$modalidades = array_unique($modalidades);
@@ -2385,7 +2280,6 @@ function generateRandomString($length = 10) {
 								}
 								$args = array(
 									's' => $acervo_filters['s'],
-									'posts_per_page' => -1,
 									'tax_query' => array(
 										'relation' => 'AND',										
 									)
@@ -2491,16 +2385,8 @@ function generateRandomString($length = 10) {
 									}
 								}
 								
-								$the_query_comp = new WP_Query( $args );
-								if($the_query_comp->have_posts()):
-
-									while($the_query_comp->have_posts()): $the_query_comp->the_post();
-										$term_list = wp_get_post_terms( get_the_ID(), 'componente', array( 'fields' => 'slugs' ) );
-										foreach($term_list as $componente){
-											$componentes[] = $componente;
-										}
-										
-									endwhile;
+								$componentes = acervo_search_facet_values($args, 'componente');
+								if ($componentes):
 
 									$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 									$componentes = array_unique($componentes);
@@ -2546,7 +2432,6 @@ function generateRandomString($length = 10) {
 								}
 								$args = array(
 									's' => $acervo_filters['s'],
-									'posts_per_page' => -1,
 									'tax_query' => array(
 										'relation' => 'AND',										
 									)
@@ -2651,15 +2536,8 @@ function generateRandomString($length = 10) {
 										$args['meta_value'] = $acervo_filters['despb'];
 									}
 								}
-								//$the_query = new WP_Query( $args );
-								if($the_query->have_posts()):
-							
-									while($the_query->have_posts()): $the_query->the_post();
-										$ano = get_field('ano_da_publicacao_acervo_digital', get_the_ID());
-										if($ano && $ano != ''){
-											$anos[] = $ano;		
-										}																				
-									endwhile;
+								$anos = acervo_search_facet_values($args);
+								if ($anos):
 
 									$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 									$anos = array_unique($anos);
@@ -2706,7 +2584,6 @@ function generateRandomString($length = 10) {
 								}
 								$args = array(
 									's' => $acervo_filters['s'],
-									'posts_per_page' => -1,
 									'tax_query' => array(
 										'relation' => 'AND',										
 									)
@@ -2811,15 +2688,8 @@ function generateRandomString($length = 10) {
 										$args['meta_value'] = $acervo_filters['despb'];
 									}
 								}
-								//$the_query = new WP_Query( $args );
-								if($the_query->have_posts()):
-							
-									while($the_query->have_posts()): $the_query->the_post();
-										$term_list = wp_get_post_terms( get_the_ID(), 'formacao', array( 'fields' => 'slugs' ) );
-										foreach($term_list as $forma){
-											$formas[] = $forma;
-										}																				
-									endwhile;
+								$formas = acervo_search_facet_values($args, 'formacao');
+								if ($formas):
 
 									$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 									$formas = array_unique($formas);		
@@ -2865,7 +2735,6 @@ function generateRandomString($length = 10) {
 								}
 								$args = array(
 									's' => $acervo_filters['s'],
-									'posts_per_page' => -1,
 									'tax_query' => array(
 										'relation' => 'AND',										
 									)
@@ -2970,15 +2839,8 @@ function generateRandomString($length = 10) {
 										$args['meta_value'] = $acervo_filters['despb'];
 									}
 								}
-								//$the_query = new WP_Query( $args );
-								if($the_query->have_posts()):
-							
-									while($the_query->have_posts()): $the_query->the_post();
-										$term_list = acervo_term_list(wp_get_post_terms( get_the_ID(), 'publico', array( 'fields' => 'slugs' ) ));
-										foreach($term_list as $publi){
-											$publico[] = $publi;
-										}
-									endwhile;
+								$publico = acervo_search_facet_values($args, 'publico');
+								if ($publico):
 
 									$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 									$publico = array_unique($publico);		
@@ -3060,7 +2922,6 @@ function generateRandomString($length = 10) {
 								
 								$args = array(
 									's' => $acervo_filters['s'],
-									'posts_per_page' => -1,
 									'tax_query' => array(
 										'relation' => 'AND',										
 									)
@@ -3165,16 +3026,8 @@ function generateRandomString($length = 10) {
 									}
 
 								}
-								//$the_query = new WP_Query( $args );
-								if($the_query->have_posts()):
-
-									while($the_query->have_posts()): $the_query->the_post();
-										$term_list = wp_get_post_terms( get_the_ID(), 'idioma', array( 'fields' => 'slugs' ) );
-										foreach($term_list as $idioma){
-											$idiomas[] = $idioma;
-										}
-										
-									endwhile;
+								$idiomas = acervo_search_facet_values($args, 'idioma');
+								if ($idiomas):
 
 									$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 									$idiomas = array_unique($idiomas);
@@ -3221,7 +3074,6 @@ function generateRandomString($length = 10) {
 								}
 								$args = array(
 									's' => $acervo_filters['s'],
-									'posts_per_page' => -1,
 									'tax_query' => array(
 										'relation' => 'AND',										
 									)
@@ -3327,16 +3179,8 @@ function generateRandomString($length = 10) {
 									}
 
 								}
-								//$the_query = new WP_Query( $args );
-								if($the_query->have_posts()):
-
-									while($the_query->have_posts()): $the_query->the_post();
-										$term_list = wp_get_post_terms( get_the_ID(), 'setor', array( 'fields' => 'slugs' ) );
-										foreach($term_list as $setor){
-											$setores[] = $setor;
-										}
-										
-									endwhile;
+								$setores = acervo_search_facet_values($args, 'setor');
+								if ($setores):
 
 									$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 									$setores = array_unique($setores);		

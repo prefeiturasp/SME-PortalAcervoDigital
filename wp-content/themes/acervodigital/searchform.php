@@ -84,27 +84,12 @@
 						<label for="type">Ano de publicação</label>
 						<select id="ano_select" name="anob[]" class="selectpicker form-control" data-live-search="true" >
 							<?php
-							$loop = new WP_Query( array(
-								'post_type' => 'acervo',
-								'posts_per_page' => -1,
-								'meta_key' => 'ano_da_publicacao_acervo_digital',
-								'orderby' => 'meta_value',
-								'order'	=> 'DESC'
-							  )
-							);
+							$acervo_years = acervo_search_years();
 							?>
 							<option value="">Selecione o ano</option>
-							<?php while ( $loop->have_posts() ) : $loop->the_post();
-								$ano = get_field('ano_da_publicacao_acervo_digital');
-								if($ano != ''):
-							?>
-							  <option value="<?php echo the_field('ano_da_publicacao_acervo_digital'); ?>">
-								  <?php echo the_field('ano_da_publicacao_acervo_digital'); ?>
-							  </option>
-							<?php 
-								endif;
-								endwhile;
-							wp_reset_query(); ?>
+							<?php foreach ($acervo_years as $ano): ?>
+							<option value="<?php echo esc_attr($ano); ?>"><?php echo esc_html($ano); ?></option>
+							<?php endforeach; ?>
 						</select>
 					</div>
 					<div class="col-sm-3 mt-2 mb-2">
@@ -212,24 +197,12 @@
 										<label for="ano_select">Ano de publicação</label>
 										<select id="ano_select" name="ano_da_publicacao_acervo_digital" class="selectpicker form-control" data-live-search="true" >
 											<?php
-											$loop = new WP_Query( array(
-												'post_type' => 'acervo',
-												'posts_per_page' => -1
-											)
-											);
+											$acervo_years = acervo_search_years();
 											?>
 											<option value="">Selecione o ano</option>
-											<?php while ( $loop->have_posts() ) : $loop->the_post(); 
-												$ano = get_field('ano_da_publicacao_acervo_digital');
-												if($ano != ''):
-											?>
-												<option value="<?php echo the_field('ano_da_publicacao_acervo_digital'); ?>">
-													<?php echo the_field('ano_da_publicacao_acervo_digital'); ?>
-												</option>
-											<?php 
-												endif;
-												endwhile;
-											wp_reset_query(); ?>
+											<?php foreach ($acervo_years as $ano): ?>
+											<option value="<?php echo esc_attr($ano); ?>"><?php echo esc_html($ano); ?></option>
+											<?php endforeach; ?>
 										</select>
 									</div>
 									<div class="col-sm-12 mt-2 mb-2">
