@@ -1808,8 +1808,6 @@ function generateRandomString($length = 10) {
 									$extension = acervo_file_extension($file['filename'] ?? '');
 									$capa = get_field('substituir_capa_acervo_digital');
 									
-									$indice = count($stringSeparada);
-									$indice = $indice - 1;
 
 									$type = get_post_type();
 
@@ -1905,8 +1903,8 @@ function generateRandomString($length = 10) {
 																	$formats = array_unique($formats);
 
 																	echo implode(", ", $formats);														
-																} else if($stringSeparada[$indice]) {
-																	echo $stringSeparada[$indice]; 
+																} elseif ($extension !== '') {
+																	echo esc_html($extension);
 																} else {
 																	echo "Indefinido";
 																}

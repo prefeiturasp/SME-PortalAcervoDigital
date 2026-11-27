@@ -27,8 +27,6 @@ function generateRandomString($length = 10) {
 					$file = acervo_file_field(get_field('arquivo_acervo_digital'));
 					$extension = acervo_file_extension($file['filename'] ?? '');
 					$capa = get_field('substituir_capa_acervo_digital');
-					$indice = count($stringSeparada);
-					$indice = $indice - 1;
 					$type = get_post_type();
 					$postid = get_the_ID();
 
@@ -114,17 +112,15 @@ function generateRandomString($length = 10) {
 							$url = ($file['url'] ?? '');
 						} elseif($partional){
 							$url = $partional[0];
-							$stringSeparada = explode(".", $url);
-							$indice = count($stringSeparada);
-							$indice = $indice - 1;
 						}else{
 							$url = false;
 						}
+						$previewExtension = acervo_file_extension($url);
 					?>
 					
 						<button type="button" class="btn btn-view mb-2" data-acervoid="<?= get_the_ID(); ?>"  data-toggle="modal" data-target=".<?php echo $class; ?>"><i class="fa fa-search" aria-hidden="true"></i> Visualizar</button>
 					
-						<?php if($stringSeparada[$indice] == 'jpg' || $stringSeparada[$indice] == 'jpeg' || $stringSeparada[$indice] == 'png' || $stringSeparada[$indice] == 'gif' || $stringSeparada[$indice] == 'webp') : ?>
+						<?php if(in_array($previewExtension, array('jpg', 'jpeg', 'png', 'gif', 'webp'), true)) : ?>
 
 												
 
@@ -148,7 +144,7 @@ function generateRandomString($length = 10) {
 								</div>
 							</div>
 
-							<?php elseif($stringSeparada[1] == 'pdf'): ?>
+							<?php elseif($previewExtension === 'pdf'): ?>
 
 								<div class="modal fade bd-example-modal-lg <?php echo $class; ?>" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
 									<div class="modal-dialog modal-xl">
