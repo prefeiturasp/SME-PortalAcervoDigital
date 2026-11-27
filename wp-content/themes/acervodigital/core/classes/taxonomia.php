@@ -22,7 +22,10 @@ class AcervoRegisterCustomTaxonomy
 		$this->args = $args;
 		$this->labels = $labels;
 		$this->vinculo = $vinculo;
-		$this->capabily = $capabily;
+		
+		// Verifica a capabily do usuário logado
+		$current_capability_user = wp_get_current_user();
+		$this->capabily = $current_capability_user->roles[0] ?? '';
 
 		//registrando o action do custom post type
 		add_action( 'init', array( $this, 'register_taxonomy' ) );

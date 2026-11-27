@@ -1,4 +1,13 @@
 <?php
+
+require_once __DIR__ . '/core/compatibility.php';
+
+if ( ! function_exists( 'get_field' ) && ! defined( 'ACF_VERSION' ) ) {
+    function get_field( $field_name = '', $post_id = false, $format_value = true ) {
+        return null;
+    }
+}
+
 //Default
 
 //require_once 'core/index.php';
@@ -184,7 +193,7 @@ function wpse_58799_remove_parent_category()
 
 {
 
-    if ( 'palavra' != $_GET['taxonomy'] )
+    if ( 'palavra' != ($_GET['taxonomy'] ?? '') )
 
         return;
 
@@ -687,3 +696,19 @@ function count_acervo_download() {
     // caso tenha erro retorna a mensagem
     wp_send_json_error(['error']);
 }
+
+add_filter('rest_prepare_attachment', function ($response, $post, $request) {
+
+    $data = $response->get_data();
+
+    array_walk_recursive($data, function ($value, $key) {
+        if (is_object($value)) {
+            error_log('OBJETO ENCONTRADO NO REST MEDIA');
+            error_log('KEY: ' . $key);
+            error_log(print_r($value, true));
+        }
+    });
+
+    return $response;
+
+}, 999, 3);
