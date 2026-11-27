@@ -4,7 +4,9 @@ Template Name: Search Page
 */
 ?>
 
-<?php get_header(); 
+<?php get_header();
+
+$acervo_filters = acervo_query_params(array('modalidade', 'componente', 'ano', 'formab', 'setor', 'idioma', 'alvob'));
 
 function generateRandomString($length = 10) {
     $characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -58,14 +60,14 @@ function generateRandomString($length = 10) {
 
 								<form method="get" class="text-left" action="<?php echo esc_url( home_url() ) ?>">
 									
-									<input type="hidden" name="s" value="<?php echo $_GET['s']; ?>">
+									<input type="hidden" name="s" value="<?php echo $acervo_filters['s']; ?>">
 
-									<?php if($_GET['avanc'] && $_GET['avanc'] ){ ?>
+									<?php if($acervo_filters['avanc'] && $acervo_filters['avanc'] ){ ?>
 										<input type="hidden" name="avanc" value="1">					
 									<?php } ?>
 
-									<?php if($_GET['chave'] && $_GET['chave'] != ''): ?>
-										<input type="hidden" name="chave" value="<?php echo $_GET['chave']; ?>">
+									<?php if($acervo_filters['chave'] && $acervo_filters['chave'] != ''): ?>
+										<input type="hidden" name="chave" value="<?php echo $acervo_filters['chave']; ?>">
 									<?php endif; ?>
 
 									<?php if($_GET['categ_acervo'] && $_GET['categ_acervo'] ){ ?>
@@ -78,7 +80,7 @@ function generateRandomString($length = 10) {
 
 									<?php if($_GET['areab'] && $_GET['areab'] != ''): ?>
 										<input type="hidden" name="area" value="1">
-										<input type="hidden" name="areab" value="<?php echo $_GET['areab']; ?>">
+										<input type="hidden" name="areab" value="<?php echo $acervo_filters['areab']; ?>">
 									<?php endif; ?>
 
 									<?php if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''): ?>
@@ -86,9 +88,9 @@ function generateRandomString($length = 10) {
 										<!-- <input type="hidden" name="alvob" value="<?php echo $_GET['alvob']; ?>"> -->
 									<?php endif; ?>
 
-									<?php if($_GET['despb'] && $_GET['despb'] != ''): ?>
+									<?php if($acervo_filters['despb'] && $acervo_filters['despb'] != ''): ?>
 										<input type="hidden" name="desp" value="1">
-										<input type="hidden" name="despb" value="<?php echo $_GET['despb']; ?>">
+										<input type="hidden" name="despb" value="<?php echo $acervo_filters['despb']; ?>">
 									<?php endif; ?>
 
 									<div class="panel-group" id="accordion">
@@ -118,7 +120,7 @@ function generateRandomString($length = 10) {
 														} else {
 															$categorias = array();
 															$args = array(
-																's' => $_GET['s'],
+																's' => $acervo_filters['s'],
 																'posts_per_page' => -1,
 																'tax_query' => array(
 																	'relation' => 'AND',										
@@ -164,12 +166,12 @@ function generateRandomString($length = 10) {
 																	$args['tax_query'][] = 	array(
 																			'taxonomy' => 'formacao',   // taxonomy name
 																			'field' => 'slug',           // term_id, slug or name
-																			'terms' => $_GET['formab'],                  // term id, term slug or term name
+																			'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 																		
 																	);
 																}
 
-																if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+																if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 																	$args['tax_query'][] = 	array(
 																			'taxonomy' => 'promotora',   // taxonomy name
 																			'field' => 'slug',           // term_id, slug or name
@@ -182,7 +184,7 @@ function generateRandomString($length = 10) {
 																	$args['tax_query'][] = 	array(
 																			'taxonomy' => 'publico',   // taxonomy name
 																			'field' => 'slug',           // term_id, slug or name
-																			'terms' => $_GET['alvob'],                  // term id, term slug or term name
+																			'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 																		
 																	);
 																}
@@ -219,9 +221,9 @@ function generateRandomString($length = 10) {
 																	);
 																}
 
-																if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+																if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 																	$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-																	$args['meta_value'] = $_GET['despb']; 
+																	$args['meta_value'] = $acervo_filters['despb'];
 																}
 															}
 															$the_query = new WP_Query( $args ); 
@@ -230,7 +232,7 @@ function generateRandomString($length = 10) {
 
 																while($the_query->have_posts()): $the_query->the_post();
 																	//echo strip_tags (get_the_term_list(get_the_ID(), 'categoria_acervo', '', ' / ', ''));
-																	$term_list = wp_get_post_terms( get_the_ID(), 'categoria_acervo', array( 'fields' => 'slugs' ) );
+																	$term_list = acervo_term_list(wp_get_post_terms( get_the_ID(), 'categoria_acervo', array( 'fields' => 'slugs' ) ));
 																	foreach($term_list as $categoria){
 																		$categorias[] = $categoria;
 																	}
@@ -240,7 +242,7 @@ function generateRandomString($length = 10) {
 															
 															$categorias = array_unique($categorias);								
 															foreach($categorias as $categoria){
-																echo "<p><a href='" . $actual_link . "&categ_acervo=" . $categoria . "'>" . get_term_by( 'slug', $categoria, 'categoria_acervo' )->name . "</a></p>";
+																echo "<p><a href='" . $actual_link . "&categ_acervo=" . $categoria . "'>" . (get_term_by( 'slug', $categoria, 'categoria_acervo' )->name ?? '') . "</a></p>";
 															}
 														}
 														
@@ -256,7 +258,7 @@ function generateRandomString($length = 10) {
 												$modalidadeBusca = $_GET['modalidadeb'];
 											}
 											$args = array(
-												's' => $_GET['s'],
+												's' => $acervo_filters['s'],
 												'posts_per_page' => -1,
 												'tax_query' => array(
 													'relation' => 'AND',										
@@ -302,12 +304,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['formab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+												if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -320,7 +322,7 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['alvob'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -357,9 +359,9 @@ function generateRandomString($length = 10) {
 													);
 												}
 
-												if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+												if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 													$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-													$args['meta_value'] = $_GET['despb']; 
+													$args['meta_value'] = $acervo_filters['despb'];
 												}
 
 											}
@@ -367,7 +369,7 @@ function generateRandomString($length = 10) {
 											if($the_query->have_posts()):
 
 												while($the_query->have_posts()): $the_query->the_post();
-													$term_list = wp_get_post_terms( get_the_ID(), 'modalidade', array( 'fields' => 'slugs' ) );
+													$term_list = acervo_term_list(wp_get_post_terms( get_the_ID(), 'modalidade', array( 'fields' => 'slugs' ) ));
 													foreach($term_list as $modalidade){
 														$modalidades[] = $modalidade;
 													}
@@ -398,7 +400,7 @@ function generateRandomString($length = 10) {
 																		<div class="form-check">
 																			<input class="form-check-input" name='modalidadeb[]' <?php echo $check; ?> type="checkbox" <?php echo $check; ?> value="<?php echo $modalidade; ?>" id="modalidade" onchange="this.form.submit()">
 																			<label class="form-check-label" for="modalidade">
-																				<?php echo get_term_by( 'slug', $modalidade, 'modalidade' )->name; ?>
+																				<?php echo (get_term_by( 'slug', $modalidade, 'modalidade' )->name ?? ''); ?>
 																			</label>
 																		</div>
 																	<?php
@@ -417,7 +419,7 @@ function generateRandomString($length = 10) {
 												$componenteBusca = $_GET['componenteb'];
 											}
 											$args = array(
-												's' => $_GET['s'],
+												's' => $acervo_filters['s'],
 												'posts_per_page' => -1,
 												'tax_query' => array(
 													'relation' => 'AND',										
@@ -463,12 +465,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['formab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+												if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -481,7 +483,7 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['alvob'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -518,16 +520,16 @@ function generateRandomString($length = 10) {
 													);
 												}
 
-												if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+												if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 													$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-													$args['meta_value'] = $_GET['despb']; 
+													$args['meta_value'] = $acervo_filters['despb'];
 												}
 											}
 											//$the_query = new WP_Query( $args );
 											if($the_query->have_posts()):
 
 												while($the_query->have_posts()): $the_query->the_post();
-													$term_list = wp_get_post_terms( get_the_ID(), 'componente', array( 'fields' => 'slugs' ) );
+													$term_list = acervo_term_list(wp_get_post_terms( get_the_ID(), 'componente', array( 'fields' => 'slugs' ) ));
 													foreach($term_list as $componente){
 														$componentes[] = $componente;
 													}
@@ -558,7 +560,7 @@ function generateRandomString($length = 10) {
 																		<div class="form-check">
 																			<input class="form-check-input" name='componenteb[]' type="checkbox" <?php echo $check; ?> value="<?php echo $componente; ?>" id="componente" onchange="this.form.submit()">
 																			<label class="form-check-label" for="componente">
-																				<?php echo get_term_by( 'slug', $componente, 'componente' )->name; ?>
+																				<?php echo (get_term_by( 'slug', $componente, 'componente' )->name ?? ''); ?>
 																			</label>
 																		</div>
 																	<?php
@@ -577,7 +579,7 @@ function generateRandomString($length = 10) {
 												$anoBusca = $_GET['anob'];
 											}
 											$args = array(
-												's' => $_GET['s'],
+												's' => $acervo_filters['s'],
 												'posts_per_page' => -1,
 												'tax_query' => array(
 													'relation' => 'AND',										
@@ -623,12 +625,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['formab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+												if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -641,7 +643,7 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['alvob'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -678,9 +680,9 @@ function generateRandomString($length = 10) {
 													);
 												}
 
-												if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+												if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 													$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-													$args['meta_value'] = $_GET['despb']; 
+													$args['meta_value'] = $acervo_filters['despb'];
 												}
 											}
 											//$the_query = new WP_Query( $args );
@@ -733,12 +735,12 @@ function generateRandomString($length = 10) {
 										<?php // Formacao
 											$formas = array();
 											$formaBusca = array();
-											if($_GET['formab'] && $_GET['formab'] != ''){
-												$formaBusca = $_GET['formab'];
+											if($acervo_filters['formab'] && $acervo_filters['formab'] != ''){
+												$formaBusca = $acervo_filters['formab'];
 											}
 											
 											$args = array(
-												's' => $_GET['s'],
+												's' => $acervo_filters['s'],
 												'posts_per_page' => -1,
 												'tax_query' => array(
 													'relation' => 'AND',										
@@ -784,12 +786,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['formab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+												if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -802,7 +804,7 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['alvob'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -842,7 +844,7 @@ function generateRandomString($length = 10) {
 											if($the_query->have_posts()):
 
 												while($the_query->have_posts()): $the_query->the_post();
-													$term_list = wp_get_post_terms( get_the_ID(), 'formacao', array( 'fields' => 'slugs' ) );
+													$term_list = acervo_term_list(wp_get_post_terms( get_the_ID(), 'formacao', array( 'fields' => 'slugs' ) ));
 													foreach($term_list as $forma){
 														$formas[] = $forma;
 													}
@@ -890,12 +892,12 @@ function generateRandomString($length = 10) {
 										<?php // Publico Alvo
 											$publico = array();
 											$publicoBusca = array();
-											if($_GET['alvob'] && $_GET['alvob'] != ''){
-												$publicoBusca = $_GET['alvob'];
+											if($acervo_filters['alvob'] && $acervo_filters['alvob'] != ''){
+												$publicoBusca = $acervo_filters['alvob'];
 											}
 											
 											$args = array(
-												's' => $_GET['s'],
+												's' => $acervo_filters['s'],
 												'posts_per_page' => -1,
 												'tax_query' => array(
 													'relation' => 'AND',										
@@ -941,12 +943,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['formab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+												if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -959,7 +961,7 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['alvob'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -999,7 +1001,7 @@ function generateRandomString($length = 10) {
 											if($the_query->have_posts()):
 
 												while($the_query->have_posts()): $the_query->the_post();
-													$term_list = wp_get_post_terms( get_the_ID(), 'publico', array( 'fields' => 'slugs' ) );
+													$term_list = acervo_term_list(wp_get_post_terms( get_the_ID(), 'publico', array( 'fields' => 'slugs' ) ));
 													foreach($term_list as $publi){
 														$publico[] = $publi;
 													}
@@ -1031,7 +1033,7 @@ function generateRandomString($length = 10) {
 																		<div class="form-check">
 																			<input class="form-check-input" name='alvob[]' type="checkbox" <?php echo $check; ?> value="<?php echo $publi; ?>" id="alvob" onchange="this.form.submit()">
 																			<label class="form-check-label" for="alvob">
-																				<?php echo get_term_by( 'slug', $publi, 'publico' )->name; ?>
+																				<?php echo (get_term_by( 'slug', $publi, 'publico' )->name ?? ''); ?>
 																			</label>
 																		</div>
 																	<?php
@@ -1093,16 +1095,16 @@ function generateRandomString($length = 10) {
 													);
 												}
 
-												if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+												if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && ($acervo_filters['formab'][0] ?? '') != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['formab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+												if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -1115,7 +1117,7 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['alvob'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -1152,9 +1154,9 @@ function generateRandomString($length = 10) {
 													);
 												}
 
-												if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+												if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 													$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-													$args['meta_value'] = $_GET['despb']; 
+													$args['meta_value'] = $acervo_filters['despb'];
 												}
 
 											}
@@ -1191,11 +1193,11 @@ function generateRandomString($length = 10) {
 																		<label for="type">Busque pelo nome:</label>
 																		<select id="type" name="autorb" class="selectpicker form-control" data-live-search="true" onchange="form.submit()">
 																			<?php $project_types = get_categories('taxonomy=autor'); ?>
-																			<option value="<?php echo $_GET["autor"] ?>">
+																			<option value="<?php echo $acervo_filters["autor"] ?>">
 																				<?php echo 'Selecione o autor'; ?>
 																			</option>
 																			<?php foreach ($autores as $autor) { 																				
-																				echo '<option value="'.get_term($autor)->slug.'">'.get_term($autor)->name.'</option>';																					
+																				echo '<option value="'.get_term($autor)->slug.'">'.(get_term($autor)->name ?? '').'</option>';
 																			} ?>
 																		</select>
 																	</div>
@@ -1216,7 +1218,7 @@ function generateRandomString($length = 10) {
 											}
 											
 											$args = array(
-												's' => $_GET['s'],
+												's' => $acervo_filters['s'],
 												'posts_per_page' => -1,
 												'tax_query' => array(
 													'relation' => 'AND',										
@@ -1262,12 +1264,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['formab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+												if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -1280,7 +1282,7 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['alvob'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -1316,9 +1318,9 @@ function generateRandomString($length = 10) {
 													);
 												}
 
-												if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+												if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 													$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-													$args['meta_value'] = $_GET['despb']; 
+													$args['meta_value'] = $acervo_filters['despb'];
 												}
 
 											}
@@ -1377,7 +1379,7 @@ function generateRandomString($length = 10) {
 												$setorBusca = $_GET['setorb'];
 											}
 											$args = array(
-												's' => $_GET['s'],
+												's' => $acervo_filters['s'],
 												'posts_per_page' => -1,
 												'tax_query' => array(
 													'relation' => 'AND',										
@@ -1423,12 +1425,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['formab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+												if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -1441,7 +1443,7 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['alvob'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -1478,9 +1480,9 @@ function generateRandomString($length = 10) {
 													);
 												}
 
-												if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+												if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 													$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-													$args['meta_value'] = $_GET['despb']; 
+													$args['meta_value'] = $acervo_filters['despb'];
 												}
 
 											}
@@ -1623,16 +1625,16 @@ function generateRandomString($length = 10) {
 									);
 								}
 
-								if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+								if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && ($acervo_filters['formab'][0] ?? '') != ''){
 									$args['tax_query'][] = 	array(
 											'taxonomy' => 'formacao',   // taxonomy name
 											'field' => 'slug',           // term_id, slug or name
-											'terms' => $_GET['formab'],                  // term id, term slug or term name
+											'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 										
 									);
 								}
 
-								if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+								if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 									$args['tax_query'][] = 	array(
 											'taxonomy' => 'promotora',   // taxonomy name
 											'field' => 'slug',           // term_id, slug or name
@@ -1645,7 +1647,7 @@ function generateRandomString($length = 10) {
 									$args['tax_query'][] = 	array(
 											'taxonomy' => 'publico',   // taxonomy name
 											'field' => 'slug',           // term_id, slug or name
-											'terms' => $_GET['alvob'],                  // term id, term slug or term name
+											'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 										
 									);
 								}
@@ -1740,19 +1742,19 @@ function generateRandomString($length = 10) {
 
 								<?php if($_GET['formab'] && $_GET['formab'][0] != ''): ?>
 									<div class="col-12">
-										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Tipo de Formação - <?php echo get_term_by( 'slug', $_GET['formab'][0], 'formacao' )->name; ?></p>
+										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Tipo de Formação - <?php echo get_term_by( 'slug', ($acervo_filters['formab'][0] ?? ''), 'formacao' )->name; ?></p>
 									</div>
 								<?php endif; ?>
 
-								<?php if($_GET['area'] && $_GET['areab'][0] != ''): ?>
+								<?php if($acervo_filters['area'] && ($acervo_filters['areab'][0] ?? '') != ''): ?>
 									<div class="col-12">
 										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Área promotora - <?php echo get_term_by( 'slug', $_GET['areab'], 'promotora' )->name; ?></p>
 									</div>
 								<?php endif; ?>
 
-								<?php if($_GET['desp'] && $_GET['despb'][0] != ''): ?>
+								<?php if($acervo_filters['desp'] && ($acervo_filters['despb'][0] ?? '') != ''): ?>
 									<div class="col-12">
-										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Nº de despacho de homologação - <?php echo $_GET['despb']; ?></p>
+										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Nº de despacho de homologação - <?php echo $acervo_filters['despb']; ?></p>
 									</div>
 								<?php endif; ?>
 
@@ -1801,9 +1803,9 @@ function generateRandomString($length = 10) {
 
 									while($the_query->have_posts()): $the_query->the_post();
 
-									$file = get_field('arquivo_acervo_digital');
+									$file = acervo_file_field(get_field('arquivo_acervo_digital'));
 
-									$stringSeparada = explode(".", $file['filename']);
+									$extension = acervo_file_extension($file['filename'] ?? '');
 									$capa = get_field('substituir_capa_acervo_digital');
 									
 									$indice = count($stringSeparada);
@@ -1860,25 +1862,25 @@ function generateRandomString($length = 10) {
 													<img src="
 
 														<?php
-														if(!$capa && $stringSeparada[1] == 'pdf'){
-															echo $file['icon']; 
-														}else if(!$capa && ($stringSeparada[1] == 'xlsx' || $stringSeparada[1] == 'xls' || $stringSeparada[1] == 'csv') ){
+														if(!$capa && $extension == 'pdf'){
+															echo ($file['icon'] ?? '');
+														}else if(!$capa && ($extension == 'xlsx' || $extension == 'xls' || $extension == 'csv') ){
 															echo esc_url(
 																get_field('img_excel', 'placeholders')['url'] 
 																?? get_field('img_padrao', 'placeholders')['url']
 															);
-														}else if(!$capa && ($stringSeparada[1] == 'docx' || $stringSeparada[1] == 'doc') ){
+														}else if(!$capa && ($extension == 'docx' || $extension == 'doc') ){
 															echo esc_url(
 																get_field('img_doc', 'placeholders')['url'] 
 																?? get_field('img_padrao', 'placeholders')['url']
 															);
-														}else if(!$capa && ($stringSeparada[1] == 'pptx' || $stringSeparada[1] == 'ppt') ){
+														}else if(!$capa && ($extension == 'pptx' || $extension == 'ppt') ){
 															echo esc_url(
 																get_field('img_doc', 'placeholders')['url'] 
 																?? get_field('img_padrao', 'placeholders')['url']
 															);
-														}else if(!$capa && ($stringSeparada[1] == 'jpg' || $stringSeparada[1] == 'jpeg' || $stringSeparada[1] == 'png' || $stringSeparada[1] == 'gif' || $stringSeparada[1] == 'webp') ){
-															echo $file['url'];
+														}else if(!$capa && ($extension == 'jpg' || $extension == 'jpeg' || $extension == 'png' || $extension == 'gif' || $extension == 'webp') ){
+															echo ($file['url'] ?? '');
 														}else if(get_field('substituir_capa_acervo_digital') != ''){
 															echo get_field('substituir_capa_acervo_digital'); 
 														}else{
@@ -1895,8 +1897,8 @@ function generateRandomString($length = 10) {
 																	$formats = array();
 
 																	foreach($partional as $format){
-																		$format = explode(".", $format);
-																		$formats[] = $format[6];
+																		$format = acervo_file_extension($format);
+																		$formats[] = $format;
 																	}
 
 																	// Remover formatos duplicados
@@ -1927,10 +1929,10 @@ function generateRandomString($length = 10) {
 														
 														<a href="<?php the_permalink(); ?>" class='btn btn-outline-primary'>Ver detalhes</a>
 																										
-														<?php if($file && !$partial) : ?>
+														<?php if($file && !$partional) : ?>
 															<a href="<?php
-																if($file['url'] != ''){
-																	echo $file['url']; 
+																if(($file['url'] ?? '') != ''){
+																	echo ($file['url'] ?? '');
 																}else{
 																	the_permalink();
 																}
@@ -2026,14 +2028,14 @@ function generateRandomString($length = 10) {
 				<div class="acord-busca my-3">
 					<form method="get" class="text-left" action="<?php echo esc_url( home_url() ) ?>">
 						
-						<input type="hidden" name="s" value="<?php echo $_GET['s']; ?>">
+						<input type="hidden" name="s" value="<?php echo $acervo_filters['s']; ?>">
 
-						<?php if($_GET['avanc'] && $_GET['avanc'] ){ ?>
+						<?php if($acervo_filters['avanc'] && $acervo_filters['avanc'] ){ ?>
 							<input type="hidden" name="avanc" value="1">					
 						<?php } ?>
 
-						<?php if($_GET['chave'] && $_GET['chave'] != ''): ?>
-							<input type="hidden" name="chave" value="<?php echo $_GET['chave']; ?>">
+						<?php if($acervo_filters['chave'] && $acervo_filters['chave'] != ''): ?>
+							<input type="hidden" name="chave" value="<?php echo $acervo_filters['chave']; ?>">
 						<?php endif; ?>
 
 						<?php if($_GET['categ_acervo'] && $_GET['categ_acervo'] ){ ?>
@@ -2044,9 +2046,9 @@ function generateRandomString($length = 10) {
 							<input type="hidden" name="palavrab" value="<?php echo $_GET['palavrab']; ?>">
 						<?php endif; ?>	
 
-						<?php if($_GET['areab'] && $_GET['areab'] != ''): ?>
+						<?php if($acervo_filters['areab'] && $acervo_filters['areab'] != ''): ?>
 							<input type="hidden" name="area" value="1">
-							<input type="hidden" name="areab" value="<?php echo $_GET['areab']; ?>">
+							<input type="hidden" name="areab" value="<?php echo $acervo_filters['areab']; ?>">
 						<?php endif; ?>
 
 						<?php if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''): ?>
@@ -2056,7 +2058,7 @@ function generateRandomString($length = 10) {
 						
 						<?php if($_GET['despb'] && $_GET['despb'] != ''): ?>
 							<input type="hidden" name="desp" value="1">
-							<input type="hidden" name="despb" value="<?php echo $_GET['despb']; ?>">
+							<input type="hidden" name="despb" value="<?php echo $acervo_filters['despb']; ?>">
 						<?php endif; ?>
 
 						<div class="panel-group" id="accordionMob">
@@ -2080,7 +2082,7 @@ function generateRandomString($length = 10) {
 											} else {
 												$categorias = array();
 												$args = array(
-													's' => $_GET['s'],
+													's' => $acervo_filters['s'],
 													'posts_per_page' => -1,
 													'tax_query' => array(
 														'relation' => 'AND',										
@@ -2126,12 +2128,12 @@ function generateRandomString($length = 10) {
 														$args['tax_query'][] = 	array(
 																'taxonomy' => 'formacao',   // taxonomy name
 																'field' => 'slug',           // term_id, slug or name
-																'terms' => $_GET['formab'],                  // term id, term slug or term name
+																'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 															
 														);
 													}
 
-													if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+													if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 														$args['tax_query'][] = 	array(
 																'taxonomy' => 'promotora',   // taxonomy name
 																'field' => 'slug',           // term_id, slug or name
@@ -2144,7 +2146,7 @@ function generateRandomString($length = 10) {
 														$args['tax_query'][] = 	array(
 																'taxonomy' => 'publico',   // taxonomy name
 																'field' => 'slug',           // term_id, slug or name
-																'terms' => $_GET['alvob'],                  // term id, term slug or term name
+																'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 															
 														);
 													}
@@ -2181,9 +2183,9 @@ function generateRandomString($length = 10) {
 														);
 													}
 
-													if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+													if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 														$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-														$args['meta_value'] = $_GET['despb']; 
+														$args['meta_value'] = $acervo_filters['despb'];
 													}
 												}
 												//$the_query = new WP_Query( $args ); 
@@ -2192,7 +2194,7 @@ function generateRandomString($length = 10) {
 
 													while($the_query->have_posts()): $the_query->the_post();
 														//echo strip_tags (get_the_term_list(get_the_ID(), 'categoria_acervo', '', ' / ', ''));
-														$term_list = wp_get_post_terms( get_the_ID(), 'categoria_acervo', array( 'fields' => 'slugs' ) );
+														$term_list = acervo_term_list(wp_get_post_terms( get_the_ID(), 'categoria_acervo', array( 'fields' => 'slugs' ) ));
 														foreach($term_list as $categoria){
 															$categorias[] = $categoria;
 														}
@@ -2202,7 +2204,7 @@ function generateRandomString($length = 10) {
 												
 												$categorias = array_unique($categorias);								
 												foreach($categorias as $categoria){
-													echo "<p><a href='" . $actual_link . "&categ_acervo=" . $categoria . "'>" . get_term_by( 'slug', $categoria, 'categoria_acervo' )->name . "</a></p>";
+													echo "<p><a href='" . $actual_link . "&categ_acervo=" . $categoria . "'>" . (get_term_by( 'slug', $categoria, 'categoria_acervo' )->name ?? '') . "</a></p>";
 												}
 											}
 											
@@ -2218,7 +2220,7 @@ function generateRandomString($length = 10) {
 									$modalidadeBusca = $_GET['modalidadeb'];
 								}
 								$args = array(
-									's' => $_GET['s'],
+									's' => $acervo_filters['s'],
 									'posts_per_page' => -1,
 									'tax_query' => array(
 										'relation' => 'AND',										
@@ -2264,12 +2266,12 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'formacao',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['formab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+									if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'promotora',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2282,7 +2284,7 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'publico',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['alvob'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 											
 										);
 									}
@@ -2319,9 +2321,9 @@ function generateRandomString($length = 10) {
 										);
 									}
 
-									if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+									if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 										$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-										$args['meta_value'] = $_GET['despb']; 
+										$args['meta_value'] = $acervo_filters['despb'];
 									}
 								}
 								//$the_query = new WP_Query( $args );
@@ -2378,7 +2380,7 @@ function generateRandomString($length = 10) {
 									$componenteBusca = $_GET['componenteb'];
 								}
 								$args = array(
-									's' => $_GET['s'],
+									's' => $acervo_filters['s'],
 									'posts_per_page' => -1,
 									'tax_query' => array(
 										'relation' => 'AND',										
@@ -2424,12 +2426,12 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'formacao',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['formab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+									if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'promotora',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2442,7 +2444,7 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'publico',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['alvob'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 											
 										);
 									}
@@ -2479,9 +2481,9 @@ function generateRandomString($length = 10) {
 										);
 									}
 
-									if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+									if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 										$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-										$args['meta_value'] = $_GET['despb']; 
+										$args['meta_value'] = $acervo_filters['despb'];
 									}
 								}
 								
@@ -2539,7 +2541,7 @@ function generateRandomString($length = 10) {
 									$anoBusca = $_GET['anob'];
 								}
 								$args = array(
-									's' => $_GET['s'],
+									's' => $acervo_filters['s'],
 									'posts_per_page' => -1,
 									'tax_query' => array(
 										'relation' => 'AND',										
@@ -2585,12 +2587,12 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'formacao',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['formab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+									if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'promotora',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2603,7 +2605,7 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'publico',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['alvob'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 											
 										);
 									}
@@ -2640,9 +2642,9 @@ function generateRandomString($length = 10) {
 										);
 									}
 
-									if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+									if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 										$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-										$args['meta_value'] = $_GET['despb']; 
+										$args['meta_value'] = $acervo_filters['despb'];
 									}
 								}
 								//$the_query = new WP_Query( $args );
@@ -2695,11 +2697,11 @@ function generateRandomString($length = 10) {
 							<?php // Formacao
 								$formas = array();
 								$formaBusca = array();
-								if($_GET['formab'] && $_GET['formab'] != ''){
-									$formaBusca = $_GET['formab'];
+								if($acervo_filters['formab'] && $acervo_filters['formab'] != ''){
+									$formaBusca = $acervo_filters['formab'];
 								}
 								$args = array(
-									's' => $_GET['s'],
+									's' => $acervo_filters['s'],
 									'posts_per_page' => -1,
 									'tax_query' => array(
 										'relation' => 'AND',										
@@ -2745,12 +2747,12 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'formacao',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['formab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+									if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'promotora',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2763,7 +2765,7 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'publico',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['alvob'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 											
 										);
 									}
@@ -2800,9 +2802,9 @@ function generateRandomString($length = 10) {
 										);
 									}
 
-									if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+									if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 										$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-										$args['meta_value'] = $_GET['despb']; 
+										$args['meta_value'] = $acervo_filters['despb'];
 									}
 								}
 								//$the_query = new WP_Query( $args );
@@ -2854,11 +2856,11 @@ function generateRandomString($length = 10) {
 							<?php // Publico Alvo
 								$publico = array();
 								$publicoBusca = array();
-								if($_GET['alvob'] && $_GET['alvob'] != ''){
-									$publicoBusca = $_GET['alvob'];
+								if($acervo_filters['alvob'] && $acervo_filters['alvob'] != ''){
+									$publicoBusca = $acervo_filters['alvob'];
 								}
 								$args = array(
-									's' => $_GET['s'],
+									's' => $acervo_filters['s'],
 									'posts_per_page' => -1,
 									'tax_query' => array(
 										'relation' => 'AND',										
@@ -2904,12 +2906,12 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'formacao',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['formab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+									if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'promotora',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2922,7 +2924,7 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'publico',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['alvob'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 											
 										);
 									}
@@ -2959,16 +2961,16 @@ function generateRandomString($length = 10) {
 										);
 									}
 
-									if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+									if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 										$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-										$args['meta_value'] = $_GET['despb']; 
+										$args['meta_value'] = $acervo_filters['despb'];
 									}
 								}
 								//$the_query = new WP_Query( $args );
 								if($the_query->have_posts()):
 							
 									while($the_query->have_posts()): $the_query->the_post();
-										$term_list = wp_get_post_terms( get_the_ID(), 'publico', array( 'fields' => 'slugs' ) );
+										$term_list = acervo_term_list(wp_get_post_terms( get_the_ID(), 'publico', array( 'fields' => 'slugs' ) ));
 										foreach($term_list as $publi){
 											$publico[] = $publi;
 										}
@@ -3025,17 +3027,17 @@ function generateRandomString($length = 10) {
 										<label for="type">Busque pelo nome:</label>
 										<select id="type" name="autorb" class="selectpicker form-control" data-live-search="true" onchange="form.submit()">
 											<?php $project_types = get_categories('taxonomy=autor'); ?>
-											<option value="<?php echo $_GET["autor"] ?>">
+											<option value="<?php echo $acervo_filters["autor"] ?>">
 												<?php
-												$cat = $_GET["autor"];
+												$cat = $acervo_filters["autor"];
 												$catCorrigida = str_replace('-', ' ', $cat);
-												if($_GET["autor"] != ''){
+												if($acervo_filters["autor"] != ''){
 													echo $catCorrigida;
 												}else{ echo 'Selecione o autor';}  ?>
 										</option>
 											<?php foreach ($project_types as $project_type) { ?>
 												<?php
-													if($project_type->slug != $_GET["autor"]){
+													if($project_type->slug != $acervo_filters["autor"]){
 														echo '<option value="'.$project_type->slug.'">'.$project_type->name.'</option>';
 													}
 												?>
@@ -3053,7 +3055,7 @@ function generateRandomString($length = 10) {
 								}
 								
 								$args = array(
-									's' => $_GET['s'],
+									's' => $acervo_filters['s'],
 									'posts_per_page' => -1,
 									'tax_query' => array(
 										'relation' => 'AND',										
@@ -3099,12 +3101,12 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'formacao',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['formab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+									if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'promotora',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -3117,7 +3119,7 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'publico',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['alvob'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 											
 										);
 									}
@@ -3153,9 +3155,9 @@ function generateRandomString($length = 10) {
 										);
 									}
 
-									if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+									if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 										$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-										$args['meta_value'] = $_GET['despb']; 
+										$args['meta_value'] = $acervo_filters['despb'];
 									}
 
 								}
@@ -3214,7 +3216,7 @@ function generateRandomString($length = 10) {
 									$setorBusca = $_GET['setorb'];
 								}
 								$args = array(
-									's' => $_GET['s'],
+									's' => $acervo_filters['s'],
 									'posts_per_page' => -1,
 									'tax_query' => array(
 										'relation' => 'AND',										
@@ -3256,16 +3258,16 @@ function generateRandomString($length = 10) {
 										);
 									}
 
-									if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+									if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && ($acervo_filters['formab'][0] ?? '') != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'formacao',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['formab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['formab'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['area'] && $_GET['areab'] != '' && $_GET['areab'][0] != ''){
+									if($acervo_filters['area'] && $acervo_filters['areab'] != '' && ($acervo_filters['areab'][0] ?? '') != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'promotora',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -3278,7 +3280,7 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'publico',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['alvob'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['alvob'],                  // term id, term slug or term name
 											
 										);
 									}
@@ -3315,9 +3317,9 @@ function generateRandomString($length = 10) {
 										);
 									}
 
-									if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+									if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && ($acervo_filters['despb'][0] ?? '') != '' ){
 										$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-										$args['meta_value'] = $_GET['despb']; 
+										$args['meta_value'] = $acervo_filters['despb'];
 									}
 
 								}
