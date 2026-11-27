@@ -10,6 +10,8 @@ function acervo_query_params(array $multiple = array()) {
         'alvo', 'alvob', 'desp', 'despb', 'modalidade', 'componente', 'idioma',
         'ano', 'formab', 'autor', 'setor', 'categ', 'modal', 'comp', 'tano',
         'forma', 'aut', 'idi', 'set', 'ano_da_publicacao_acervo_digital',
+        'modalidadeb', 'componenteb', 'anob', 'autorb', 'setorb', 'idiomab',
+        'categ_acervo', 'palavrab',
     );
     $params = array();
     foreach ($keys as $key) {

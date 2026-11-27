@@ -6,7 +6,10 @@ Template Name: Search Page
 
 <?php get_header();
 
-$acervo_filters = acervo_query_params(array('modalidade', 'componente', 'ano', 'formab', 'setor', 'idioma', 'alvob'));
+$acervo_filters = acervo_query_params(array(
+    'modalidade', 'componente', 'ano', 'formab', 'setor', 'idioma', 'alvob',
+    'modalidadeb', 'componenteb', 'anob', 'autorb', 'setorb', 'idiomab',
+));
 
 function generateRandomString($length = 10) {
     $characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -70,22 +73,22 @@ function generateRandomString($length = 10) {
 										<input type="hidden" name="chave" value="<?php echo $acervo_filters['chave']; ?>">
 									<?php endif; ?>
 
-									<?php if($_GET['categ_acervo'] && $_GET['categ_acervo'] ){ ?>
-										<input type="hidden" name="categ_acervo" value="<?php echo $_GET['categ_acervo']; ?>">					
+									<?php if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] ){ ?>
+										<input type="hidden" name="categ_acervo" value="<?php echo $acervo_filters['categ_acervo']; ?>">
 									<?php } ?>
 
-									<?php if($_GET['palavrab'] && $_GET['palavrab'] != ''): ?>
-										<input type="hidden" name="palavrab" value="<?php echo $_GET['palavrab']; ?>">
+									<?php if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''): ?>
+										<input type="hidden" name="palavrab" value="<?php echo $acervo_filters['palavrab']; ?>">
 									<?php endif; ?>
 
-									<?php if($_GET['areab'] && $_GET['areab'] != ''): ?>
+									<?php if($acervo_filters['areab'] && $acervo_filters['areab'] != ''): ?>
 										<input type="hidden" name="area" value="1">
 										<input type="hidden" name="areab" value="<?php echo $acervo_filters['areab']; ?>">
 									<?php endif; ?>
 
-									<?php if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''): ?>
+									<?php if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''): ?>
 										<input type="hidden" name="alvo" value="1">
-										<!-- <input type="hidden" name="alvob" value="<?php echo $_GET['alvob']; ?>"> -->
+										<!-- <input type="hidden" name="alvob" value="<?php echo $acervo_filters['alvob']; ?>"> -->
 									<?php endif; ?>
 
 									<?php if($acervo_filters['despb'] && $acervo_filters['despb'] != ''): ?>
@@ -106,16 +109,16 @@ function generateRandomString($length = 10) {
 												<div class="panel-body">
 													<?php
 														$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
-														if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+														if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 															
 
-															if($_GET['categ']){
+															if($acervo_filters['categ']){
 																$newlink = get_home_url();
 															} else {
 																$newlink = removeParam($actual_link, 'categ_acervo');
 															}
 
-															$idcateg = $_GET['categ_acervo'];
+															$idcateg = $acervo_filters['categ_acervo'];
 															echo "<p><a href='" . $newlink . "'><i class='fa fa-angle-left' aria-hidden='true'></i> " . get_term_by( 'slug', $idcateg, 'categoria_acervo' )->name . "</a></p>";
 														} else {
 															$categorias = array();
@@ -126,43 +129,43 @@ function generateRandomString($length = 10) {
 																	'relation' => 'AND',										
 																)
 															);
-															if($_GET['avanc'] && $_GET['avanc'] != ''){
-																if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+															if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+																if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 																	$args['tax_query'][] = array(
 																			'taxonomy' => 'modalidade',   // taxonomy name
 																			'field' => 'slug',           // term_id, slug or name
-																			'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+																			'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 																	);									
 																}
 																
-																if($_GET['componenteb'] && $_GET['componenteb'] ){
+																if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 																	$args['tax_query'][] = 	array(
 																			'taxonomy' => 'componente',   // taxonomy name
 																			'field' => 'slug',           // term_id, slug or name
-																			'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+																			'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 																		
 																	);
 																}
 								
-																if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+																if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 																	$args['tax_query'][] = 	array(
 																			'taxonomy' => 'idioma',   // taxonomy name
 																			'field' => 'slug',           // term_id, slug or name
-																			'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+																			'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 																		
 																	);
 																}
 																
-																if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+																if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 																	$args['tax_query'][] = 	array(
 																			'taxonomy' => 'setor',   // taxonomy name
 																			'field' => 'slug',           // term_id, slug or name
-																			'terms' => $_GET['setorb'],                  // term id, term slug or term name
+																			'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 																		
 																	);
 																}
 								
-																if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+																if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 																	$args['tax_query'][] = 	array(
 																			'taxonomy' => 'formacao',   // taxonomy name
 																			'field' => 'slug',           // term_id, slug or name
@@ -175,12 +178,12 @@ function generateRandomString($length = 10) {
 																	$args['tax_query'][] = 	array(
 																			'taxonomy' => 'promotora',   // taxonomy name
 																			'field' => 'slug',           // term_id, slug or name
-																			'terms' => $_GET['areab'],                  // term id, term slug or term name
+																			'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 																		
 																	);
 																}
 
-																if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+																if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 																	$args['tax_query'][] = 	array(
 																			'taxonomy' => 'publico',   // taxonomy name
 																			'field' => 'slug',           // term_id, slug or name
@@ -189,34 +192,34 @@ function generateRandomString($length = 10) {
 																	);
 																}
 								
-																if($_GET['autorb'] && $_GET['autorb'] != ''){
+																if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 																	$args['tax_query'][] = 	array(
 																			'taxonomy' => 'autor',   // taxonomy name
 																			'field' => 'slug',           // term_id, slug or name
-																			'terms' => $_GET['autorb'],                  // term id, term slug or term name
+																			'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 																		
 																	);
 																}
 								
-																if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+																if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 																	$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-																	$args['meta_value'] = $_GET['anob']; 
+																	$args['meta_value'] = $acervo_filters['anob'];
 																}
 								
-																if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+																if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 																	$args['tax_query'][] = 	array(
 																			'taxonomy' => 'categoria_acervo',   // taxonomy name
 																			'field' => 'slug',           // term_id, slug or name
-																			'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+																			'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 																		
 																	);
 																}
 
-																if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+																if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 																	$args['tax_query'][] = 	array(
 																			'taxonomy' => 'palavra',   // taxonomy name
 																			'field' => 'slug',           // term_id, slug or name
-																			'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+																			'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 																		
 																	);
 																}
@@ -254,8 +257,8 @@ function generateRandomString($length = 10) {
 										<?php // Modalidade
 											$modalidades = array();
 											$modalidadeBusca = array();
-											if($_GET['modalidadeb'] && $_GET['modalidadeb'] != ''){
-												$modalidadeBusca = $_GET['modalidadeb'];
+											if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] != ''){
+												$modalidadeBusca = $acervo_filters['modalidadeb'];
 											}
 											$args = array(
 												's' => $acervo_filters['s'],
@@ -264,43 +267,43 @@ function generateRandomString($length = 10) {
 													'relation' => 'AND',										
 												)
 											);
-											if($_GET['avanc'] && $_GET['avanc'] != ''){
-												if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+											if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+												if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 													$args['tax_query'][] = array(
 															'taxonomy' => 'modalidade',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 													);									
 												}
 												
-												if($_GET['componenteb'] && $_GET['componenteb'] ){
+												if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'componente',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+												if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'idioma',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 														
 													);
 												}
 												
-												if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+												if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'setor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['setorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+												if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -313,12 +316,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['areab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+												if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -327,34 +330,34 @@ function generateRandomString($length = 10) {
 													);
 												}
 				
-												if($_GET['autorb'] && $_GET['autorb'] != ''){
+												if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'autor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['autorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+												if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 													$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-													$args['meta_value'] = $_GET['anob']; 
+													$args['meta_value'] = $acervo_filters['anob'];
 												}
 				
-												if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+												if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'categoria_acervo',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+												if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'palavra',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -415,8 +418,8 @@ function generateRandomString($length = 10) {
 										<?php // Componente
 											$componentes = array();
 											$componenteBusca = array();
-											if($_GET['componenteb'] && $_GET['componenteb'] != ''){
-												$componenteBusca = $_GET['componenteb'];
+											if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] != ''){
+												$componenteBusca = $acervo_filters['componenteb'];
 											}
 											$args = array(
 												's' => $acervo_filters['s'],
@@ -425,43 +428,43 @@ function generateRandomString($length = 10) {
 													'relation' => 'AND',										
 												)
 											);
-											if($_GET['avanc'] && $_GET['avanc'] != ''){
-												if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+											if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+												if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 													$args['tax_query'][] = array(
 															'taxonomy' => 'modalidade',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 													);									
 												}
 												
-												if($_GET['componenteb'] && $_GET['componenteb'] ){
+												if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'componente',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+												if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'idioma',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 														
 													);
 												}
 												
-												if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+												if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'setor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['setorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+												if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -474,12 +477,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['areab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+												if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -488,34 +491,34 @@ function generateRandomString($length = 10) {
 													);
 												}
 				
-												if($_GET['autorb'] && $_GET['autorb'] != ''){
+												if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'autor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['autorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+												if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 													$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-													$args['meta_value'] = $_GET['anob']; 
+													$args['meta_value'] = $acervo_filters['anob'];
 												}
 				
-												if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+												if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'categoria_acervo',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+												if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'palavra',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -575,8 +578,8 @@ function generateRandomString($length = 10) {
 										<?php // Ano
 											$anos = array();
 											$anoBusca = array();
-											if($_GET['anob'] && $_GET['anob'] != ''){
-												$anoBusca = $_GET['anob'];
+											if($acervo_filters['anob'] && $acervo_filters['anob'] != ''){
+												$anoBusca = $acervo_filters['anob'];
 											}
 											$args = array(
 												's' => $acervo_filters['s'],
@@ -585,43 +588,43 @@ function generateRandomString($length = 10) {
 													'relation' => 'AND',										
 												)
 											);
-											if($_GET['avanc'] && $_GET['avanc'] != ''){
-												if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+											if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+												if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 													$args['tax_query'][] = array(
 															'taxonomy' => 'modalidade',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 													);									
 												}
 												
-												if($_GET['componenteb'] && $_GET['componenteb'] ){
+												if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'componente',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+												if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'idioma',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 														
 													);
 												}
 												
-												if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+												if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'setor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['setorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+												if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -634,12 +637,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['areab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+												if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -648,34 +651,34 @@ function generateRandomString($length = 10) {
 													);
 												}
 				
-												if($_GET['autorb'] && $_GET['autorb'] != ''){
+												if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'autor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['autorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+												if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 													$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-													$args['meta_value'] = $_GET['anob']; 
+													$args['meta_value'] = $acervo_filters['anob'];
 												}
 				
-												if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+												if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'categoria_acervo',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+												if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'palavra',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -746,43 +749,43 @@ function generateRandomString($length = 10) {
 													'relation' => 'AND',										
 												)
 											);
-											if($_GET['avanc'] && $_GET['avanc'] != ''){
-												if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+											if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+												if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 													$args['tax_query'][] = array(
 															'taxonomy' => 'modalidade',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 													);									
 												}
 												
-												if($_GET['componenteb'] && $_GET['componenteb'] ){
+												if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'componente',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+												if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'idioma',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 														
 													);
 												}
 												
-												if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+												if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'setor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['setorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+												if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -795,12 +798,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['areab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+												if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -809,33 +812,33 @@ function generateRandomString($length = 10) {
 													);
 												}
 				
-												if($_GET['autorb'] && $_GET['autorb'] != ''){
+												if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'autor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['autorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+												if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 													$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-													$args['meta_value'] = $_GET['anob']; 
+													$args['meta_value'] = $acervo_filters['anob'];
 												}
 				
-												if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+												if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'categoria_acervo',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 														
 													);
 												}
-												if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+												if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'palavra',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -903,43 +906,43 @@ function generateRandomString($length = 10) {
 													'relation' => 'AND',										
 												)
 											);
-											if($_GET['avanc'] && $_GET['avanc'] != ''){
-												if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+											if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+												if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 													$args['tax_query'][] = array(
 															'taxonomy' => 'modalidade',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 													);									
 												}
 												
-												if($_GET['componenteb'] && $_GET['componenteb'] ){
+												if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'componente',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+												if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'idioma',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 														
 													);
 												}
 												
-												if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+												if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'setor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['setorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+												if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -952,12 +955,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['areab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+												if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -966,33 +969,33 @@ function generateRandomString($length = 10) {
 													);
 												}
 				
-												if($_GET['autorb'] && $_GET['autorb'] != ''){
+												if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'autor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['autorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+												if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 													$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-													$args['meta_value'] = $_GET['anob']; 
+													$args['meta_value'] = $acervo_filters['anob'];
 												}
 				
-												if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+												if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'categoria_acervo',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 														
 													);
 												}
-												if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+												if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'palavra',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -1050,47 +1053,47 @@ function generateRandomString($length = 10) {
 										<?php // Autor
 											$autores = array();
 											$autorBusca = array();
-											if($_GET['autorb'] && $_GET['autorb'] != ''){
-												$autorBusca = $_GET['autorb'];
+											if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
+												$autorBusca = $acervo_filters['autorb'];
 											}
 											$args = array(
-												's' => $_GET['s'],
+												's' => $acervo_filters['s'],
 												'tax_query' => array(
 													'relation' => 'AND',										
 												)
 											);
-											if($_GET['avanc'] && $_GET['avanc'] != ''){
-												if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+											if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+												if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 													$args['tax_query'][] = array(
 															'taxonomy' => 'modalidade',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 													);									
 												}
 												
-												if($_GET['componenteb'] && $_GET['componenteb'] ){
+												if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'componente',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+												if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'idioma',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 														
 													);
 												}
 												
-												if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+												if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'setor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['setorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -1108,12 +1111,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['areab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+												if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -1122,34 +1125,34 @@ function generateRandomString($length = 10) {
 													);
 												}
 				
-												if($_GET['autorb'] && $_GET['autorb'] != ''){
+												if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'autor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['autorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+												if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 													$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-													$args['meta_value'] = $_GET['anob']; 
+													$args['meta_value'] = $acervo_filters['anob'];
 												}
 				
-												if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+												if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'categoria_acervo',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+												if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'palavra',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -1213,8 +1216,8 @@ function generateRandomString($length = 10) {
 										<?php // Idioma
 											$idiomas = array();
 											$idiomaBusca = array();
-											if($_GET['idiomab'] && $_GET['idiomab'] != ''){
-												$idiomaBusca = $_GET['idiomab'];
+											if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != ''){
+												$idiomaBusca = $acervo_filters['idiomab'];
 											}
 											
 											$args = array(
@@ -1224,43 +1227,43 @@ function generateRandomString($length = 10) {
 													'relation' => 'AND',										
 												)
 											);
-											if($_GET['avanc'] && $_GET['avanc'] != ''){
-												if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+											if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+												if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 													$args['tax_query'][] = array(
 															'taxonomy' => 'modalidade',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 													);									
 												}
 												
-												if($_GET['componenteb'] && $_GET['componenteb'] ){
+												if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'componente',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+												if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'idioma',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 														
 													);
 												}
 												
-												if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+												if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'setor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['setorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+												if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -1273,12 +1276,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['areab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+												if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -1287,33 +1290,33 @@ function generateRandomString($length = 10) {
 													);
 												}
 				
-												if($_GET['autorb'] && $_GET['autorb'] != ''){
+												if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'autor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['autorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+												if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 													$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-													$args['meta_value'] = $_GET['anob']; 
+													$args['meta_value'] = $acervo_filters['anob'];
 												}
 				
-												if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+												if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'categoria_acervo',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 														
 													);
 												}
-												if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+												if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'palavra',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -1375,8 +1378,8 @@ function generateRandomString($length = 10) {
 										<?php // Setor
 											$setores = array();
 											$setorBusca = array();
-											if($_GET['setorb'] && $_GET['setorb'] != ''){
-												$setorBusca = $_GET['setorb'];
+											if($acervo_filters['setorb'] && $acervo_filters['setorb'] != ''){
+												$setorBusca = $acervo_filters['setorb'];
 											}
 											$args = array(
 												's' => $acervo_filters['s'],
@@ -1385,43 +1388,43 @@ function generateRandomString($length = 10) {
 													'relation' => 'AND',										
 												)
 											);
-											if($_GET['avanc'] && $_GET['avanc'] != ''){
-												if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+											if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+												if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 													$args['tax_query'][] = array(
 															'taxonomy' => 'modalidade',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 													);									
 												}
 												
-												if($_GET['componenteb'] && $_GET['componenteb'] ){
+												if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'componente',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+												if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'idioma',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 														
 													);
 												}
 												
-												if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+												if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'setor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['setorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+												if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'formacao',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -1434,12 +1437,12 @@ function generateRandomString($length = 10) {
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'promotora',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['areab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+												if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'publico',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
@@ -1448,34 +1451,34 @@ function generateRandomString($length = 10) {
 													);
 												}
 				
-												if($_GET['autorb'] && $_GET['autorb'] != ''){
+												if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'autor',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['autorb'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 														
 													);
 												}
 				
-												if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+												if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 													$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-													$args['meta_value'] = $_GET['anob']; 
+													$args['meta_value'] = $acervo_filters['anob'];
 												}
 				
-												if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+												if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'categoria_acervo',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 														
 													);
 												}
 
-												if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+												if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 													$args['tax_query'][] = 	array(
 															'taxonomy' => 'palavra',   // taxonomy name
 															'field' => 'slug',           // term_id, slug or name
-															'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+															'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 														
 													);
 												}
@@ -1542,47 +1545,47 @@ function generateRandomString($length = 10) {
 						<div class="col-md-9 mt-3 mb-5">
 							<?php
 								$countBusca = 0;
-								if($_GET['modalidadeb'] && $_GET['modalidadeb'] != ''){									
-									$nMod = count($_GET['modalidadeb']);
+								if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] != ''){
+									$nMod = count($acervo_filters['modalidadeb']);
 									$countBusca = $countBusca + $nMod;
 								}
 
-								if($_GET['componenteb'] && $_GET['componenteb'] != ''){
-									$nComp = count($_GET['componenteb']);
+								if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] != ''){
+									$nComp = count($acervo_filters['componenteb']);
 									$countBusca = $countBusca + $nComp;
 								}
 
-								if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != ''){
-									$nAno = count($_GET['anob']);
+								if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != ''){
+									$nAno = count($acervo_filters['anob']);
 									$countBusca = $countBusca + $nAno;
 								}
 
-								if($_GET['autorb'] && $_GET['autorb'] != ''){
-									$nAut = count($_GET['autorb']);
+								if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
+									$nAut = count($acervo_filters['autorb']);
 									$countBusca = $countBusca + $nAut;
 								}
 
-								if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
-									$nSet = count($_GET['setorb']);
+								if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
+									$nSet = count($acervo_filters['setorb']);
 									$countBusca = $countBusca + $nSet;
 								}
 
-								if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
-									$nAlv = count($_GET['alvob']);
+								if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
+									$nAlv = count($acervo_filters['alvob']);
 									$countBusca = $countBusca + $nAlv;
 								}
 
-								if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
-									$nIdi = count($_GET['idiomab']);
+								if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
+									$nIdi = count($acervo_filters['idiomab']);
 									$countBusca = $countBusca + $nIdi;
 								}
-								if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+								if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 									$countBusca++;
 								}
 								$paged = ( get_query_var( 'paged' ) ) ? get_query_var( 'paged' ) : 1;
 
 								$args = array(
-									's' => $_GET['s'],
+									's' => $acervo_filters['s'],
 									'posts_per_page' => 12,
 									'paged' => $paged,
 									'tax_query' => array(
@@ -1590,37 +1593,37 @@ function generateRandomString($length = 10) {
 									)
 								);
 
-								if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+								if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 									$args['tax_query'][] = array(
 											'taxonomy' => 'modalidade',   // taxonomy name
 											'field' => 'slug',           // term_id, slug or name
-											'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+											'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 									);									
 								}
 								
-								if($_GET['componenteb'] && $_GET['componenteb'] ){
+								if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 									$args['tax_query'][] = 	array(
 											'taxonomy' => 'componente',   // taxonomy name
 											'field' => 'slug',           // term_id, slug or name
-											'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+											'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 										
 									);
 								}
 
-								if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+								if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 									$args['tax_query'][] = 	array(
 											'taxonomy' => 'idioma',   // taxonomy name
 											'field' => 'slug',           // term_id, slug or name
-											'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+											'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 										
 									);
 								}
 								
-								if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+								if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 									$args['tax_query'][] = 	array(
 											'taxonomy' => 'setor',   // taxonomy name
 											'field' => 'slug',           // term_id, slug or name
-											'terms' => $_GET['setorb'],                  // term id, term slug or term name
+											'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 										
 									);
 								}
@@ -1638,12 +1641,12 @@ function generateRandomString($length = 10) {
 									$args['tax_query'][] = 	array(
 											'taxonomy' => 'promotora',   // taxonomy name
 											'field' => 'slug',           // term_id, slug or name
-											'terms' => $_GET['areab'],                  // term id, term slug or term name
+											'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 										
 									);
 								}
 
-								if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+								if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 									$args['tax_query'][] = 	array(
 											'taxonomy' => 'publico',   // taxonomy name
 											'field' => 'slug',           // term_id, slug or name
@@ -1652,95 +1655,95 @@ function generateRandomString($length = 10) {
 									);
 								}
 
-								if($_GET['autorb'] && $_GET['autorb'] != ''){
+								if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 									$args['tax_query'][] = 	array(
 											'taxonomy' => 'autor',   // taxonomy name
 											'field' => 'slug',           // term_id, slug or name
-											'terms' => $_GET['autorb'],                  // term id, term slug or term name
+											'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 										
 									);
 								}
 
-								if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+								if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 									$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-									$args['meta_value'] = $_GET['anob']; 
+									$args['meta_value'] = $acervo_filters['anob'];
 								}
 
-								if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+								if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 									$args['tax_query'][] = 	array(
 											'taxonomy' => 'categoria_acervo',   // taxonomy name
 											'field' => 'slug',           // term_id, slug or name
-											'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+											'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 										
 									);
 								}
 
-								if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+								if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 									$args['tax_query'][] = 	array(
 											'taxonomy' => 'palavra',   // taxonomy name
 											'field' => 'slug',           // term_id, slug or name
-											'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+											'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 										
 									);
 								}
-								if($_GET['despb'] && $_GET['despb'] != '' && $_GET['despb'][0] != '' ){
+								if($acervo_filters['despb'] && $acervo_filters['despb'] != '' && $acervo_filters['despb'][0] != '' ){
 									$args['numero_de_despacho_de_homologacao'] = '';           // term id, term slug or term name
-									$args['meta_value'] = $_GET['despb']; 
+									$args['meta_value'] = $acervo_filters['despb'];
 								}
 
 								$the_query = new WP_Query( $args );
 							?>							
 							<div class="row">
 
-								<?php if($_GET['chave'] && $_GET['palavrab'] != ''): ?>
+								<?php if($acervo_filters['chave'] && $acervo_filters['palavrab'] != ''): ?>
 									<div class="col-12">
-										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Palavra-chave - <?php echo get_term_by( 'slug', $_GET['palavrab'], 'palavra' )->name; ?></p>
+										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Palavra-chave - <?php echo get_term_by( 'slug', $acervo_filters['palavrab'], 'palavra' )->name; ?></p>
 									</div>
 								<?php endif; ?>
 
-								<?php if($_GET['categ'] && $_GET['categ_acervo'] != ''): ?>
+								<?php if($acervo_filters['categ'] && $acervo_filters['categ_acervo'] != ''): ?>
 									<div class="col-12">
-										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Categoria - <?php echo get_term_by( 'slug', $_GET['categ_acervo'], 'categoria_acervo' )->name; ?></p>
+										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Categoria - <?php echo get_term_by( 'slug', $acervo_filters['categ_acervo'], 'categoria_acervo' )->name; ?></p>
 									</div>
 								<?php endif; ?>
 
-								<?php if($_GET['modal'] && $_GET['modalidadeb'][0] != ''): ?>
+								<?php if($acervo_filters['modal'] && $acervo_filters['modalidadeb'][0] != ''): ?>
 									<div class="col-12">
-										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Modalidade de ensino - <?php echo get_term_by( 'slug', $_GET['modalidadeb'][0], 'modalidade' )->name; ?></p>
+										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Modalidade de ensino - <?php echo get_term_by( 'slug', $acervo_filters['modalidadeb'][0], 'modalidade' )->name; ?></p>
 									</div>
 								<?php endif; ?>
 
-								<?php if($_GET['comp'] && $_GET['componenteb'][0] != ''): ?>
+								<?php if($acervo_filters['comp'] && $acervo_filters['componenteb'][0] != ''): ?>
 									<div class="col-12">
-										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Componente curricular - <?php echo get_term_by( 'slug', $_GET['componenteb'][0], 'componente' )->name; ?></p>
+										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Componente curricular - <?php echo get_term_by( 'slug', $acervo_filters['componenteb'][0], 'componente' )->name; ?></p>
 									</div>
 								<?php endif; ?>
 
-								<?php if($_GET['tano'] && $_GET['anob'][0] != ''): ?>
+								<?php if($acervo_filters['tano'] && $acervo_filters['anob'][0] != ''): ?>
 									<div class="col-12">
-										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Ano - <?php echo $_GET['anob'][0]; ?></p>
+										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Ano - <?php echo $acervo_filters['anob'][0]; ?></p>
 									</div>
 								<?php endif; ?>
 
-								<?php if($_GET['aut'] && $_GET['autorb'] != ''): ?>
+								<?php if($acervo_filters['aut'] && $acervo_filters['autorb'] != ''): ?>
 									<div class="col-12">
-										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Autor - <?php echo get_term_by( 'slug', $_GET['autorb'], 'autor' )->name; ?></p>
+										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Autor - <?php echo get_term_by( 'slug', $acervo_filters['autorb'], 'autor' )->name; ?></p>
 									</div>
 								<?php endif; ?>
 
-								<?php if($_GET['set'] && $_GET['setorb'][0] != ''): ?>
+								<?php if($acervo_filters['set'] && $acervo_filters['setorb'][0] != ''): ?>
 									<div class="col-12">
-										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Setor - <?php echo get_term_by( 'slug', $_GET['setorb'][0], 'setor' )->name; ?></p>
+										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Setor - <?php echo get_term_by( 'slug', $acervo_filters['setorb'][0], 'setor' )->name; ?></p>
 									</div>
 								<?php endif; ?>
 
-								<?php if($_GET['idi'] && $_GET['idiomab'][0] != ''): ?>
+								<?php if($acervo_filters['idi'] && $acervo_filters['idiomab'][0] != ''): ?>
 									<div class="col-12">
-										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Idioma - <?php echo get_term_by( 'slug', $_GET['idiomab'][0], 'idioma' )->name; ?></p>
+										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Idioma - <?php echo get_term_by( 'slug', $acervo_filters['idiomab'][0], 'idioma' )->name; ?></p>
 									</div>
 								<?php endif; ?>
 
-								<?php if($_GET['formab'] && $_GET['formab'][0] != ''): ?>
+								<?php if($acervo_filters['formab'] && $acervo_filters['formab'][0] != ''): ?>
 									<div class="col-12">
 										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Tipo de Formação - <?php echo get_term_by( 'slug', ($acervo_filters['formab'][0] ?? ''), 'formacao' )->name; ?></p>
 									</div>
@@ -1748,7 +1751,7 @@ function generateRandomString($length = 10) {
 
 								<?php if($acervo_filters['area'] && ($acervo_filters['areab'][0] ?? '') != ''): ?>
 									<div class="col-12">
-										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Área promotora - <?php echo get_term_by( 'slug', $_GET['areab'], 'promotora' )->name; ?></p>
+										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Área promotora - <?php echo get_term_by( 'slug', $acervo_filters['areab'], 'promotora' )->name; ?></p>
 									</div>
 								<?php endif; ?>
 
@@ -1758,11 +1761,11 @@ function generateRandomString($length = 10) {
 									</div>
 								<?php endif; ?>
 
-								<?php if($_GET['alvob'] && $_GET['alvob'][0] != ''): ?>
+								<?php if($acervo_filters['alvob'] && $acervo_filters['alvob'][0] != ''): ?>
 									<div class="col-12">
 										<p class="search-title"><span class="azul-claro-acervo"><strong>Buscando por:</strong></span> Público alvo - 
 											<?php 
-												$publicos = $_GET['alvob'];
+												$publicos = $acervo_filters['alvob'];
 												$i = 0;
 												if($publicos){
 													foreach($publicos as $publico){
@@ -1920,7 +1923,10 @@ function generateRandomString($length = 10) {
 												<h3 class="azul-claro-acervo"><strong><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></strong></h3>
 
 												<div class="links-flag">
-													<div class="cat-flag mb-2"><?php echo  strip_tags (get_the_term_list(get_the_ID(), 'categoria_acervo', '', ' / ', '')); ?></div>
+													<div class="cat-flag mb-2"><?php
+                                                    $category_terms = get_the_term_list(get_the_ID(), 'categoria_acervo', '', ' / ', '');
+                                                    echo is_string($category_terms) ? strip_tags($category_terms) : '';
+                                                ?></div>
 													
 
 													<div class="btn-acervo d-flex justify-content-between">
@@ -2036,12 +2042,12 @@ function generateRandomString($length = 10) {
 							<input type="hidden" name="chave" value="<?php echo $acervo_filters['chave']; ?>">
 						<?php endif; ?>
 
-						<?php if($_GET['categ_acervo'] && $_GET['categ_acervo'] ){ ?>
-							<input type="hidden" name="categ_acervo" value="<?php echo $_GET['categ_acervo']; ?>">					
+						<?php if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] ){ ?>
+							<input type="hidden" name="categ_acervo" value="<?php echo $acervo_filters['categ_acervo']; ?>">
 						<?php } ?>
 
-						<?php if($_GET['palavrab'] && $_GET['palavrab'] != ''): ?>
-							<input type="hidden" name="palavrab" value="<?php echo $_GET['palavrab']; ?>">
+						<?php if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''): ?>
+							<input type="hidden" name="palavrab" value="<?php echo $acervo_filters['palavrab']; ?>">
 						<?php endif; ?>	
 
 						<?php if($acervo_filters['areab'] && $acervo_filters['areab'] != ''): ?>
@@ -2049,12 +2055,12 @@ function generateRandomString($length = 10) {
 							<input type="hidden" name="areab" value="<?php echo $acervo_filters['areab']; ?>">
 						<?php endif; ?>
 
-						<?php if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''): ?>
+						<?php if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''): ?>
 							<input type="hidden" name="alvo" value="1">
-							<!-- <input type="hidden" name="alvob" value="<?php echo $_GET['alvob']; ?>"> -->
+							<!-- <input type="hidden" name="alvob" value="<?php echo $acervo_filters['alvob']; ?>"> -->
 						<?php endif; ?>
 						
-						<?php if($_GET['despb'] && $_GET['despb'] != ''): ?>
+						<?php if($acervo_filters['despb'] && $acervo_filters['despb'] != ''): ?>
 							<input type="hidden" name="desp" value="1">
 							<input type="hidden" name="despb" value="<?php echo $acervo_filters['despb']; ?>">
 						<?php endif; ?>
@@ -2072,10 +2078,10 @@ function generateRandomString($length = 10) {
 									<div class="panel-body">
 										<?php
 											$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
-											if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+											if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 												$newlink = removeParam($actual_link, 'categ_acervo');
 
-												$idcateg = $_GET['categ_acervo'];
+												$idcateg = $acervo_filters['categ_acervo'];
 												echo "<p><a href='" . $newlink . "'><i class='fa fa-angle-left' aria-hidden='true'></i> " . get_term_by('slug', $idcateg, 'categoria_acervo' )->name . "</a></p>";
 											} else {
 												$categorias = array();
@@ -2086,43 +2092,43 @@ function generateRandomString($length = 10) {
 														'relation' => 'AND',										
 													)
 												);
-												if($_GET['avanc'] && $_GET['avanc'] != ''){
-													if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+												if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+													if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 														$args['tax_query'][] = array(
 																'taxonomy' => 'modalidade',   // taxonomy name
 																'field' => 'slug',           // term_id, slug or name
-																'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+																'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 														);									
 													}
 													
-													if($_GET['componenteb'] && $_GET['componenteb'] ){
+													if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 														$args['tax_query'][] = 	array(
 																'taxonomy' => 'componente',   // taxonomy name
 																'field' => 'slug',           // term_id, slug or name
-																'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+																'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 															
 														);
 													}
 					
-													if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+													if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 														$args['tax_query'][] = 	array(
 																'taxonomy' => 'idioma',   // taxonomy name
 																'field' => 'slug',           // term_id, slug or name
-																'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+																'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 															
 														);
 													}
 													
-													if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+													if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 														$args['tax_query'][] = 	array(
 																'taxonomy' => 'setor',   // taxonomy name
 																'field' => 'slug',           // term_id, slug or name
-																'terms' => $_GET['setorb'],                  // term id, term slug or term name
+																'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 															
 														);
 													}
 					
-													if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+													if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 														$args['tax_query'][] = 	array(
 																'taxonomy' => 'formacao',   // taxonomy name
 																'field' => 'slug',           // term_id, slug or name
@@ -2135,12 +2141,12 @@ function generateRandomString($length = 10) {
 														$args['tax_query'][] = 	array(
 																'taxonomy' => 'promotora',   // taxonomy name
 																'field' => 'slug',           // term_id, slug or name
-																'terms' => $_GET['areab'],                  // term id, term slug or term name
+																'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 															
 														);
 													}
 
-													if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+													if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 														$args['tax_query'][] = 	array(
 																'taxonomy' => 'publico',   // taxonomy name
 																'field' => 'slug',           // term_id, slug or name
@@ -2149,34 +2155,34 @@ function generateRandomString($length = 10) {
 														);
 													}
 					
-													if($_GET['autorb'] && $_GET['autorb'] != ''){
+													if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 														$args['tax_query'][] = 	array(
 																'taxonomy' => 'autor',   // taxonomy name
 																'field' => 'slug',           // term_id, slug or name
-																'terms' => $_GET['autorb'],                  // term id, term slug or term name
+																'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 															
 														);
 													}
 					
-													if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+													if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 														$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-														$args['meta_value'] = $_GET['anob']; 
+														$args['meta_value'] = $acervo_filters['anob'];
 													}
 					
-													if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+													if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 														$args['tax_query'][] = 	array(
 																'taxonomy' => 'categoria_acervo',   // taxonomy name
 																'field' => 'slug',           // term_id, slug or name
-																'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+																'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 															
 														);
 													}
 
-													if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+													if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 														$args['tax_query'][] = 	array(
 																'taxonomy' => 'palavra',   // taxonomy name
 																'field' => 'slug',           // term_id, slug or name
-																'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+																'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 															
 														);
 													}
@@ -2214,8 +2220,8 @@ function generateRandomString($length = 10) {
 							<?php // Modalidade
 								$modalidades = array();
 								$modalidadeBusca = array();
-								if($_GET['modalidadeb'] && $_GET['modalidadeb'] != ''){
-									$modalidadeBusca = $_GET['modalidadeb'];
+								if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] != ''){
+									$modalidadeBusca = $acervo_filters['modalidadeb'];
 								}
 								$args = array(
 									's' => $acervo_filters['s'],
@@ -2224,43 +2230,43 @@ function generateRandomString($length = 10) {
 										'relation' => 'AND',										
 									)
 								);
-								if($_GET['avanc'] && $_GET['avanc'] != ''){
-									if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+								if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+									if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 										$args['tax_query'][] = array(
 												'taxonomy' => 'modalidade',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 										);									
 									}
 									
-									if($_GET['componenteb'] && $_GET['componenteb'] ){
+									if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'componente',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+									if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'idioma',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 											
 										);
 									}
 									
-									if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+									if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'setor',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['setorb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+									if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'formacao',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2273,12 +2279,12 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'promotora',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['areab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+									if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'publico',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2287,34 +2293,34 @@ function generateRandomString($length = 10) {
 										);
 									}
 	
-									if($_GET['autorb'] && $_GET['autorb'] != ''){
+									if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'autor',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['autorb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+									if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 										$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-										$args['meta_value'] = $_GET['anob']; 
+										$args['meta_value'] = $acervo_filters['anob'];
 									}
 	
-									if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+									if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'categoria_acervo',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+									if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'palavra',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 											
 										);
 									}
@@ -2374,8 +2380,8 @@ function generateRandomString($length = 10) {
 							<?php // Componente
 								$componentes = array();
 								$componenteBusca = array();
-								if($_GET['componenteb'] && $_GET['componenteb'] != ''){
-									$componenteBusca = $_GET['componenteb'];
+								if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] != ''){
+									$componenteBusca = $acervo_filters['componenteb'];
 								}
 								$args = array(
 									's' => $acervo_filters['s'],
@@ -2384,43 +2390,43 @@ function generateRandomString($length = 10) {
 										'relation' => 'AND',										
 									)
 								);
-								if($_GET['avanc'] && $_GET['avanc'] != ''){
-									if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+								if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+									if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 										$args['tax_query'][] = array(
 												'taxonomy' => 'modalidade',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 										);									
 									}
 									
-									if($_GET['componenteb'] && $_GET['componenteb'] ){
+									if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'componente',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+									if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'idioma',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 											
 										);
 									}
 									
-									if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+									if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'setor',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['setorb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+									if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'formacao',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2433,12 +2439,12 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'promotora',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['areab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+									if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'publico',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2447,34 +2453,34 @@ function generateRandomString($length = 10) {
 										);
 									}
 	
-									if($_GET['autorb'] && $_GET['autorb'] != ''){
+									if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'autor',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['autorb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+									if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 										$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-										$args['meta_value'] = $_GET['anob']; 
+										$args['meta_value'] = $acervo_filters['anob'];
 									}
 	
-									if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+									if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'categoria_acervo',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+									if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'palavra',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 											
 										);
 									}
@@ -2535,8 +2541,8 @@ function generateRandomString($length = 10) {
 							<?php // Ano
 								$anos = array();
 								$anoBusca = array();
-								if($_GET['anob'] && $_GET['anob'] != ''){
-									$anoBusca = $_GET['anob'];
+								if($acervo_filters['anob'] && $acervo_filters['anob'] != ''){
+									$anoBusca = $acervo_filters['anob'];
 								}
 								$args = array(
 									's' => $acervo_filters['s'],
@@ -2545,43 +2551,43 @@ function generateRandomString($length = 10) {
 										'relation' => 'AND',										
 									)
 								);
-								if($_GET['avanc'] && $_GET['avanc'] != ''){
-									if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+								if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+									if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 										$args['tax_query'][] = array(
 												'taxonomy' => 'modalidade',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 										);									
 									}
 									
-									if($_GET['componenteb'] && $_GET['componenteb'] ){
+									if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'componente',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+									if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'idioma',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 											
 										);
 									}
 									
-									if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+									if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'setor',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['setorb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+									if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'formacao',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2594,12 +2600,12 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'promotora',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['areab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+									if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'publico',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2608,34 +2614,34 @@ function generateRandomString($length = 10) {
 										);
 									}
 	
-									if($_GET['autorb'] && $_GET['autorb'] != ''){
+									if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'autor',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['autorb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+									if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 										$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-										$args['meta_value'] = $_GET['anob']; 
+										$args['meta_value'] = $acervo_filters['anob'];
 									}
 	
-									if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+									if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'categoria_acervo',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+									if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'palavra',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 											
 										);
 									}
@@ -2705,43 +2711,43 @@ function generateRandomString($length = 10) {
 										'relation' => 'AND',										
 									)
 								);
-								if($_GET['avanc'] && $_GET['avanc'] != ''){
-									if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+								if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+									if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 										$args['tax_query'][] = array(
 												'taxonomy' => 'modalidade',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 										);									
 									}
 									
-									if($_GET['componenteb'] && $_GET['componenteb'] ){
+									if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'componente',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+									if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'idioma',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 											
 										);
 									}
 									
-									if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+									if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'setor',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['setorb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+									if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'formacao',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2754,12 +2760,12 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'promotora',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['areab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+									if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'publico',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2768,34 +2774,34 @@ function generateRandomString($length = 10) {
 										);
 									}
 	
-									if($_GET['autorb'] && $_GET['autorb'] != ''){
+									if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'autor',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['autorb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+									if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 										$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-										$args['meta_value'] = $_GET['anob']; 
+										$args['meta_value'] = $acervo_filters['anob'];
 									}
 	
-									if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+									if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'categoria_acervo',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+									if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'palavra',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 											
 										);
 									}
@@ -2864,43 +2870,43 @@ function generateRandomString($length = 10) {
 										'relation' => 'AND',										
 									)
 								);
-								if($_GET['avanc'] && $_GET['avanc'] != ''){
-									if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+								if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+									if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 										$args['tax_query'][] = array(
 												'taxonomy' => 'modalidade',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 										);									
 									}
 									
-									if($_GET['componenteb'] && $_GET['componenteb'] ){
+									if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'componente',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+									if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'idioma',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 											
 										);
 									}
 									
-									if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+									if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'setor',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['setorb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+									if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'formacao',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2913,12 +2919,12 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'promotora',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['areab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+									if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'publico',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -2927,34 +2933,34 @@ function generateRandomString($length = 10) {
 										);
 									}
 	
-									if($_GET['autorb'] && $_GET['autorb'] != ''){
+									if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'autor',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['autorb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+									if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 										$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-										$args['meta_value'] = $_GET['anob']; 
+										$args['meta_value'] = $acervo_filters['anob'];
 									}
 	
-									if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+									if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'categoria_acervo',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+									if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'palavra',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 											
 										);
 									}
@@ -3048,8 +3054,8 @@ function generateRandomString($length = 10) {
 							<?php // Idioma
 								$idiomas = array();
 								$idiomaBusca = array();
-								if($_GET['idiomab'] && $_GET['idiomab'] != ''){
-									$idiomaBusca = $_GET['idiomab'];
+								if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != ''){
+									$idiomaBusca = $acervo_filters['idiomab'];
 								}
 								
 								$args = array(
@@ -3059,43 +3065,43 @@ function generateRandomString($length = 10) {
 										'relation' => 'AND',										
 									)
 								);
-								if($_GET['avanc'] && $_GET['avanc'] != ''){
-									if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+								if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+									if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 										$args['tax_query'][] = array(
 												'taxonomy' => 'modalidade',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 										);									
 									}
 									
-									if($_GET['componenteb'] && $_GET['componenteb'] ){
+									if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'componente',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+									if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'idioma',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 											
 										);
 									}
 									
-									if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+									if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'setor',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['setorb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['formab'] && $_GET['formab'] != '' && $_GET['formab'][0] != ''){
+									if($acervo_filters['formab'] && $acervo_filters['formab'] != '' && $acervo_filters['formab'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'formacao',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -3108,12 +3114,12 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'promotora',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['areab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+									if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'publico',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -3122,33 +3128,33 @@ function generateRandomString($length = 10) {
 										);
 									}
 	
-									if($_GET['autorb'] && $_GET['autorb'] != ''){
+									if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'autor',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['autorb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+									if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 										$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-										$args['meta_value'] = $_GET['anob']; 
+										$args['meta_value'] = $acervo_filters['anob'];
 									}
 	
-									if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+									if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'categoria_acervo',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 											
 										);
 									}
-									if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+									if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'palavra',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 											
 										);
 									}
@@ -3210,8 +3216,8 @@ function generateRandomString($length = 10) {
 							<?php // Setor
 								$setores = array();
 								$setorBusca = array();
-								if($_GET['setorb'] && $_GET['setorb'] != ''){
-									$setorBusca = $_GET['setorb'];
+								if($acervo_filters['setorb'] && $acervo_filters['setorb'] != ''){
+									$setorBusca = $acervo_filters['setorb'];
 								}
 								$args = array(
 									's' => $acervo_filters['s'],
@@ -3220,38 +3226,38 @@ function generateRandomString($length = 10) {
 										'relation' => 'AND',										
 									)
 								);
-								if($_GET['avanc'] && $_GET['avanc'] != ''){
-									if($_GET['modalidadeb'] && $_GET['modalidadeb'] ){
+								if($acervo_filters['avanc'] && $acervo_filters['avanc'] != ''){
+									if($acervo_filters['modalidadeb'] && $acervo_filters['modalidadeb'] ){
 										$args['tax_query'][] = array(
 												'taxonomy' => 'modalidade',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['modalidadeb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['modalidadeb'],                  // term id, term slug or term name
 										);									
 									}
 									
-									if($_GET['componenteb'] && $_GET['componenteb'] ){
+									if($acervo_filters['componenteb'] && $acervo_filters['componenteb'] ){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'componente',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['componenteb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['componenteb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['idiomab'] && $_GET['idiomab'] != '' && $_GET['idiomab'][0] != ''){
+									if($acervo_filters['idiomab'] && $acervo_filters['idiomab'] != '' && $acervo_filters['idiomab'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'idioma',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['idiomab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['idiomab'],                  // term id, term slug or term name
 											
 										);
 									}
 									
-									if($_GET['setorb'] && $_GET['setorb'] != '' && $_GET['setorb'][0] != ''){
+									if($acervo_filters['setorb'] && $acervo_filters['setorb'] != '' && $acervo_filters['setorb'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'setor',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['setorb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['setorb'],                  // term id, term slug or term name
 											
 										);
 									}
@@ -3269,12 +3275,12 @@ function generateRandomString($length = 10) {
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'promotora',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['areab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['areab'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['alvob'] && $_GET['alvob'] != '' && $_GET['alvob'][0] != ''){
+									if($acervo_filters['alvob'] && $acervo_filters['alvob'] != '' && $acervo_filters['alvob'][0] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'publico',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
@@ -3283,34 +3289,34 @@ function generateRandomString($length = 10) {
 										);
 									}
 	
-									if($_GET['autorb'] && $_GET['autorb'] != ''){
+									if($acervo_filters['autorb'] && $acervo_filters['autorb'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'autor',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['autorb'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['autorb'],                  // term id, term slug or term name
 											
 										);
 									}
 	
-									if($_GET['anob'] && $_GET['anob'] != '' && $_GET['anob'][0] != '' ){
+									if($acervo_filters['anob'] && $acervo_filters['anob'] != '' && $acervo_filters['anob'][0] != '' ){
 										$args['ano_da_publicacao_acervo_digital'] = '';           // term id, term slug or term name
-										$args['meta_value'] = $_GET['anob']; 
+										$args['meta_value'] = $acervo_filters['anob'];
 									}
 	
-									if($_GET['categ_acervo'] && $_GET['categ_acervo'] != ''){
+									if($acervo_filters['categ_acervo'] && $acervo_filters['categ_acervo'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'categoria_acervo',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['categ_acervo'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['categ_acervo'],                  // term id, term slug or term name
 											
 										);
 									}
 
-									if($_GET['palavrab'] && $_GET['palavrab'] != ''){
+									if($acervo_filters['palavrab'] && $acervo_filters['palavrab'] != ''){
 										$args['tax_query'][] = 	array(
 												'taxonomy' => 'palavra',   // taxonomy name
 												'field' => 'slug',           // term_id, slug or name
-												'terms' => $_GET['palavrab'],                  // term id, term slug or term name
+												'terms' => $acervo_filters['palavrab'],                  // term id, term slug or term name
 											
 										);
 									}
