@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/core/compatibility.php';
+require_once __DIR__ . '/core/search.php';
 
 if ( ! function_exists( 'get_field' ) && ! defined( 'ACF_VERSION' ) ) {
     function get_field( $field_name = '', $post_id = false, $format_value = true ) {
