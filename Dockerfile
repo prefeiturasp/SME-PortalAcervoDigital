@@ -52,6 +52,7 @@ ENV PHP_MAX_EXECUTION_TIME="120"
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     ca-certificates \
+    ghostscript \
     && rm -rf /var/lib/apt/lists/*
 
 ARG APM_AGENT_VERSION=1.17.1
